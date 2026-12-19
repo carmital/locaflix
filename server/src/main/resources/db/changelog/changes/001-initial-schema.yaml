@@ -1,0 +1,473 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-initial-schema
+      author: locaflix
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: ${id.type}
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: username
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: password_hash
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: display_name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: device_pairing_codes
+            columns:
+              - column:
+                  name: id
+                  type: ${id.type}
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: device_code
+                  type: VARCHAR(128)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: user_code
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: client_platform
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: device_name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: approved_by_user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_device_pairing_approved_user
+                    references: users(id)
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: series
+            columns:
+              - column:
+                  name: id
+                  type: ${id.type}
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: title
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: overview
+                  type: TEXT
+                  constraints:
+                    nullable: true
+              - column:
+                  name: release_year
+                  type: INTEGER
+                  constraints:
+                    nullable: true
+              - column:
+                  name: age_rating
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: poster_url
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: backdrop_url
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: seasons
+            columns:
+              - column:
+                  name: id
+                  type: ${id.type}
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: series_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_seasons_series
+                    references: series(id)
+              - column:
+                  name: season_number
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            indexName: uq_seasons_series_number
+            tableName: seasons
+            unique: true
+            columns:
+              - column:
+                  name: series_id
+              - column:
+                  name: season_number
+
+        - createTable:
+            tableName: media_items
+            columns:
+              - column:
+                  name: id
+                  type: ${id.type}
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: media_type
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: overview
+                  type: TEXT
+                  constraints:
+                    nullable: true
+              - column:
+                  name: file_path
+                  type: VARCHAR(1024)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: file_size_bytes
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: container_format
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: video_codec
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: hdr_format
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: audio_codec
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: audio_channels
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: width
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: height
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: resolution_badge
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: duration_seconds
+                  type: DOUBLE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: bitrate_bps
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: release_year
+                  type: INTEGER
+                  constraints:
+                    nullable: true
+              - column:
+                  name: age_rating
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: genres
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: poster_url
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: backdrop_url
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: featured_hero
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: season_id
+                  type: BIGINT
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_media_items_season
+                    references: seasons(id)
+              - column:
+                  name: episode_number
+                  type: INTEGER
+                  constraints:
+                    nullable: true
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: subtitle_tracks
+            columns:
+              - column:
+                  name: id
+                  type: ${id.type}
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: media_item_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_subtitle_tracks_media
+                    references: media_items(id)
+              - column:
+                  name: stream_index
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: language_code
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: label
+                  type: VARCHAR(128)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: codec
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: embedded
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: external_file_path
+                  type: VARCHAR(1024)
+                  constraints:
+                    nullable: true
+
+        - createTable:
+            tableName: playback_progress
+            columns:
+              - column:
+                  name: id
+                  type: ${id.type}
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_playback_progress_user
+                    references: users(id)
+              - column:
+                  name: media_item_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_playback_progress_media
+                    references: media_items(id)
+              - column:
+                  name: position_seconds
+                  type: DOUBLE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: duration_seconds
+                  type: DOUBLE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: completed
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_client_platform
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            indexName: uq_playback_progress_user_media
+            tableName: playback_progress
+            unique: true
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: media_item_id
+
+        - createIndex:
+            indexName: idx_media_items_media_type
+            tableName: media_items
+            columns:
+              - column:
+                  name: media_type
+        - createIndex:
+            indexName: idx_media_items_season_episode
+            tableName: media_items
+            columns:
+              - column:
+                  name: season_id
+              - column:
+                  name: episode_number
+        - createIndex:
+            indexName: idx_media_items_featured_hero
+            tableName: media_items
+            columns:
+              - column:
+                  name: featured_hero
+        - createIndex:
+            indexName: idx_subtitle_tracks_media_item
+            tableName: subtitle_tracks
+            columns:
+              - column:
+                  name: media_item_id
+        - createIndex:
+            indexName: idx_playback_progress_user_updated
+            tableName: playback_progress
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: completed
+              - column:
+                  name: updated_at
+        - createIndex:
+            indexName: idx_device_pairing_expires_at
+            tableName: device_pairing_codes
+            columns:
+              - column:
+                  name: expires_at

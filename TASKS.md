@@ -57,7 +57,7 @@ flowchart LR
 | **LFX-001** | `[x]` | Phase 0 | `repo` | Initialize Git monorepo, root Node workspaces, `.gitignore`, and baseline docs |
 | **LFX-002** | `[x]` | Phase 0 | `server` | Scaffold Spring Boot 4.1.x (Java 25 LTS) server, Virtual Threads & `/api/v1/health` |
 | **LFX-003** | `[x]` | Phase 0 | `infra` | Configure GitHub Actions CI workflows for Server, SDK, Clients, and E2E |
-| **LFX-004** | `[ ]` | Phase 1 | `server` | Configure SQLite WAL mode & implement core JPA domain entities |
+| **LFX-004** | `[x]` | Phase 1 | `server` | Configure SQLite WAL mode, Liquibase migrations & implement core JPA domain entities |
 | **LFX-005** | `[ ]` | Phase 1 | `server` | Implement Spring Data JPA repositories & Virtual Thread WAL concurrency tests |
 | **LFX-006** | `[ ]` | Phase 1 | `server` | Build filename metadata parser, `FolderScannerService` & `LibraryWatchService` |
 | **LFX-007** | `[ ]` | Phase 1 | `server` | Implement `FFprobeService` using Java 25 Records & `StructuredTaskScope` |
@@ -137,12 +137,13 @@ flowchart LR
 
 ### Phase 1: Server Persistence, Ingestion & Direct Play Engine
 
-#### `LFX-004` — Configure SQLite WAL Mode & Core JPA Domain Entities
-- **Status**: `[ ]`
+#### `LFX-004` — Configure SQLite WAL Mode, Liquibase & Core JPA Domain Entities
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-002`
 - **Deliverables**:
-  - Implement `SqliteWalConfig` initializing `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;`.
-  - Implement `ClientPlatform` enum (`WEB`, `IOS`, `ANDROID`, `ANDROID_TV`, `APPLE_TV`), `MediaType` (`MOVIE`, `EPISODE`), `HdrFormat` (`SDR`, `HDR10`, `DOLBY_VISION`).
+  - Implement `SqliteWalConfig` initializing `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;` and auto-creating parent DB directories.
+  - Configure Liquibase (`db/changelog/db.changelog-master.yaml`, `001-initial-schema.yaml`) with Hibernate `ddl-auto: validate` for PostgreSQL-portable versioned schema migrations.
+  - Implement `ClientPlatform` enum (`WEB`, `IOS`, `ANDROID`, `ANDROID_TV`, `APPLE_TV`), `MediaType` (`MOVIE`, `EPISODE`), `HdrFormat` (`SDR`, `HDR10`, `DOLBY_VISION`), `PairingStatus`.
   - Create JPA entities: `User`, `Series`, `Season`, `MediaItem`, `SubtitleTrack`, `PlaybackProgress`, `DevicePairingCode`.
 - **Required Tests**:
   - **Unit**: `ClientPlatformTest` & domain entity invariant tests
@@ -164,7 +165,7 @@ flowchart LR
 - **Status**: `[ ]`
 - **Scope**: `server` | **Depends On**: `LFX-005`
 - **Deliverables**:
-  - Implement `MediaFilenameParser` returning Java 25 `ParsedMediaFilename` records (distinguishing standalone movies `Title (2024)` from episodic TV `Show.Name.S01E02`).
+  - Implement `MediaFilenameParser` returning Java 25 `ParsedMediaFilename` records (distinguishing standalone movies `Title (2024)` from episodic TV `Show.Name.S01E02`), Plex/Kodi `NfoMetadataParser`, and clean `MetadataEnricher` / optional TMDB enrichment hook (activated when `TMDB_API_KEY` is configured).
   - Implement `FolderScannerService` using Java NIO `Files.walk` / `DirectoryStream` to index `.mp4`, `.mkv`, `.webm`, `.mov` files and match sidecar `.srt`/`.vtt` subtitles and `poster.jpg`/`backdrop.jpg`.
   - Implement `LibraryWatchService` monitoring media folders on a background Virtual Thread via `WatchService`.
 - **Required Tests**:
@@ -189,7 +190,7 @@ flowchart LR
 - **Deliverables**:
   - Create `sealed interface StreamingDecision` (`DirectPlay`, `DirectStreamRemux`, `HlsTranscode`).
   - Implement `StreamingDecisionService` using Java 25 `switch` pattern matching over `ClientPlatform` (`WEB`, `IOS`, `ANDROID`, `ANDROID_TV`, `APPLE_TV`), container, video codec, audio codec, and LAN vs. WAN mode.
-  - Implement `HardwareEncoderDetector` probing available FFmpeg encoders (`h264_nvenc`, `h264_qsv`, `h264_amf`, `h264_videotoolbox`, fallback `libx264`).
+  - Implement `HardwareEncoderDetector` probing available FFmpeg encoders (`h264_nvenc`, `h264_qsv`, `h264_amf`, `h264_videotoolbox`, `h264_vaapi`, fallback `libx264`).
 - **Required Tests**:
   - **Unit**: Exhaustive `@ParameterizedTest` `StreamingDecisionServiceTest` verifying Android TV Direct Plays MKV/HEVC, Apple TV/iOS selects `DirectStreamRemux` (`-c:v copy` fMP4) for MKV/HEVC and `DirectPlay` for MP4/HEVC, Web Direct Plays MP4/H.264, and WAN selects `HlsTranscode`.
 - **Commit**: `[LFX-008] feat(server): implement 3-tier StreamingDecisionService across 5 client platforms`

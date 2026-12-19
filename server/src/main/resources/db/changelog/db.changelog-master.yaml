@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - property:
+      name: id.type
+      value: INTEGER
+      dbms: sqlite
+  - property:
+      name: id.type
+      value: BIGINT
+      dbms: postgresql,h2,mysql,mariadb
+  - include:
+      file: db/changelog/changes/001-initial-schema.yaml
