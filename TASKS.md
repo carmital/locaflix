@@ -56,7 +56,7 @@ flowchart LR
 | :--- | :---: | :--- | :--- | :--- |
 | **LFX-001** | `[x]` | Phase 0 | `repo` | Initialize Git monorepo, root Node workspaces, `.gitignore`, and baseline docs |
 | **LFX-002** | `[x]` | Phase 0 | `server` | Scaffold Spring Boot 4.1.x (Java 25 LTS) server, Virtual Threads & `/api/v1/health` |
-| **LFX-003** | `[ ]` | Phase 0 | `infra` | Configure GitHub Actions CI workflows for Server, SDK, Clients, and E2E |
+| **LFX-003** | `[x]` | Phase 0 | `infra` | Configure GitHub Actions CI workflows for Server, SDK, Clients, and E2E |
 | **LFX-004** | `[ ]` | Phase 1 | `server` | Configure SQLite WAL mode & implement core JPA domain entities |
 | **LFX-005** | `[ ]` | Phase 1 | `server` | Implement Spring Data JPA repositories & Virtual Thread WAL concurrency tests |
 | **LFX-006** | `[ ]` | Phase 1 | `server` | Build filename metadata parser, `FolderScannerService` & `LibraryWatchService` |
@@ -125,7 +125,7 @@ flowchart LR
 - **Commit**: `[LFX-002] feat(server): scaffold Spring Boot 4.1.x Java 25 server and health endpoint`
 
 #### `LFX-003` — Configure GitHub Actions CI Pipeline for Monorepo Verification
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `infra` | **Depends On**: `LFX-002`
 - **Deliverables**:
   - Create `.github/workflows/ci.yml` with path-aware jobs for `server` (Temurin JDK 25 + FFmpeg + `mvn verify`), `clients` (Node 22 + typecheck + Vitest across `packages/core-sdk`, `apps/web`, `apps/mobile`, `apps/tv`), and `e2e` (Playwright full-stack test job).
