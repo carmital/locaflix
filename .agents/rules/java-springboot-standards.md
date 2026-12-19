@@ -16,7 +16,8 @@ These coding standards are mandatory for all backend code in `server/`.
    - Keep `spring.threads.virtual.enabled=true` enabled globally. Never pool virtual threads in fixed thread pools.
    - Supervise all multi-step concurrent work and external subprocesses (`ffprobe`, `ffmpeg`) using `StructuredTaskScope`, draining `stdout` and `stderr` concurrently on virtual threads without blocking OS carrier threads.
    - Guarantee subprocess cleanup (`process.destroyForcibly()`) in `finally` blocks or scope shutdown hooks on timeout or cancellation.
-4. **Null Safety & Modern NIO**:
+4. **Null Safety, `final` Parameters & Modern NIO**:
+   - Mark **every method and constructor parameter `final` by default** (e.g., `public MediaItemDto getMedia(final Long id)`) unless there is a concrete, documented justification not to.
    - Never return `null` for collections or maps; return `List.of()`, `Set.of()`, or `Map.of()`.
    - Return `Optional<T>` from lookups that may be absent; never use `Optional` as a field or method parameter.
    - Use `java.nio.file.Path` and `java.nio.file.Files` exclusively (never `java.io.File`), validating `resolvedPath.normalize().startsWith(allowedRoot.normalize())` against path traversal.
@@ -34,8 +35,8 @@ We follow a **Pragmatic Hybrid** standard combining Java 25 `record`s, `@RecordB
    - **NEVER** use `@Data`, `@EqualsAndHashCode`, `@ToString`, or `@AllArgsConstructor` on JPA `@Entity` classes (prevents Hibernate `LazyInitializationException`, accidental full-graph loading, and `HashSet` corruption across transient-to-managed ID transitions).
    - **NEVER** use Lombok `@Value`, `@Data`, or `@Builder` for DTOs, configs, or value objects—use native Java 25 `record` + `@RecordBuilder` instead.
    - **NEVER** import Lombok `val`/`var`; use standard Java `var` only when the concrete type is obvious on the right-hand side.
-3. **MapStruct for Entity <-> Record DTO Mapping**:
-   - Use `@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)` interfaces to convert between JPA `@Entity` objects and Java 25 `record` DTOs.
+3. **MapStruct for Object Mapping (Replaces ModelMapper)**:
+   - Use `@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)` interfaces for all Java object-to-object mapping (JPA `@Entity` <-> Java 25 `record` DTOs, nested objects, collections, and `@MappingTarget` in-place entity updates). Never use reflection-based mappers such as `ModelMapper` or `BeanUtils.copyProperties`.
    - In `server/pom.xml`, configure `maven-compiler-plugin` `annotationProcessorPaths` in exact order: `lombok` -> `lombok-mapstruct-binding` -> `mapstruct-processor` -> `record-builder-processor`.
 
 ---
