@@ -58,7 +58,7 @@ flowchart LR
 | **LFX-002** | `[x]` | Phase 0 | `server` | Scaffold Spring Boot 4.1.x (Java 25 LTS) server, Virtual Threads & `/api/v1/health` |
 | **LFX-003** | `[x]` | Phase 0 | `infra` | Configure GitHub Actions CI workflows for Server, SDK, Clients, and E2E |
 | **LFX-004** | `[x]` | Phase 1 | `server` | Configure SQLite WAL mode, Liquibase migrations & implement core JPA domain entities |
-| **LFX-005** | `[ ]` | Phase 1 | `server` | Implement Spring Data JPA repositories & Virtual Thread WAL concurrency tests |
+| **LFX-005** | `[x]` | Phase 1 | `server` | Implement Spring Data JPA repositories & Virtual Thread WAL concurrency tests |
 | **LFX-006** | `[ ]` | Phase 1 | `server` | Build filename metadata parser, `FolderScannerService` & `LibraryWatchService` |
 | **LFX-007** | `[ ]` | Phase 1 | `server` | Implement `FFprobeService` using Java 25 Records & `StructuredTaskScope` |
 | **LFX-008** | `[ ]` | Phase 1 | `server` | Implement 3-tier `StreamingDecisionService` for Web, iOS, Android, Android TV & Apple TV |
@@ -151,7 +151,7 @@ flowchart LR
 - **Commit**: `[LFX-004] feat(server): configure SQLite WAL mode and implement core JPA entities`
 
 #### `LFX-005` — Implement Spring Data JPA Repositories & Virtual Thread WAL Concurrency Tests
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-004`
 - **Deliverables**:
   - Implement `UserRepository`, `SeriesRepository`, `SeasonRepository`, `MediaItemRepository`, `SubtitleTrackRepository`, `PlaybackProgressRepository`, `DevicePairingCodeRepository`.

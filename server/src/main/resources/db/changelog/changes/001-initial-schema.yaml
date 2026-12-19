@@ -36,7 +36,7 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: created_at
-                  type: TIMESTAMP
+                  type: ${timestamp.type}
                   constraints:
                     nullable: false
 
@@ -86,12 +86,12 @@ databaseChangeLog:
                     references: users(id)
               - column:
                   name: expires_at
-                  type: TIMESTAMP
+                  type: ${timestamp.type}
                   constraints:
                     nullable: false
               - column:
                   name: created_at
-                  type: TIMESTAMP
+                  type: ${timestamp.type}
                   constraints:
                     nullable: false
 
@@ -137,7 +137,7 @@ databaseChangeLog:
                     nullable: true
               - column:
                   name: created_at
-                  type: TIMESTAMP
+                  type: ${timestamp.type}
                   constraints:
                     nullable: false
 
@@ -310,12 +310,12 @@ databaseChangeLog:
                     nullable: true
               - column:
                   name: created_at
-                  type: TIMESTAMP
+                  type: ${timestamp.type}
                   constraints:
                     nullable: false
               - column:
                   name: updated_at
-                  type: TIMESTAMP
+                  type: ${timestamp.type}
                   constraints:
                     nullable: false
 
@@ -415,7 +415,7 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: updated_at
-                  type: TIMESTAMP
+                  type: ${timestamp.type}
                   constraints:
                     nullable: false
 
