@@ -100,6 +100,9 @@
                 <configuration>
                     <release>${java.version}</release>
                     <parameters>true</parameters>
+                    <compilerArgs>
+                        <arg>--enable-preview</arg>
+                    </compilerArgs>
                     <annotationProcessorPaths>
                         <!-- Exact order required: lombok -> lombok-mapstruct-binding -> mapstruct-processor -> record-builder-processor -->
                         <path>
@@ -130,6 +133,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <argLine>--enable-preview --enable-native-access=ALL-UNNAMED</argLine>
                     <includes>
                         <include>**/*Test.java</include>
                         <include>**/*SliceTest.java</include>
@@ -144,6 +148,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
+                    <argLine>--enable-preview --enable-native-access=ALL-UNNAMED</argLine>
                     <includes>
                         <include>**/*IntegrationTest.java</include>
                     </includes>
@@ -162,6 +167,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
+                    <jvmArguments>--enable-preview --enable-native-access=ALL-UNNAMED</jvmArguments>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>

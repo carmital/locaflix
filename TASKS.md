@@ -60,7 +60,7 @@ flowchart LR
 | **LFX-004** | `[x]` | Phase 1 | `server` | Configure SQLite WAL mode, Liquibase migrations & implement core JPA domain entities |
 | **LFX-005** | `[x]` | Phase 1 | `server` | Implement Spring Data JPA repositories & Virtual Thread WAL concurrency tests |
 | **LFX-006** | `[x]` | Phase 1 | `server` | Build filename metadata parser, `FolderScannerService` & `LibraryWatchService` |
-| **LFX-007** | `[ ]` | Phase 1 | `server` | Implement `FFprobeService` using Java 25 Records & `StructuredTaskScope` |
+| **LFX-007** | `[x]` | Phase 1 | `server` | Implement `FFprobeService` using Java 25 Records & `StructuredTaskScope` |
 | **LFX-008** | `[ ]` | Phase 1 | `server` | Implement 3-tier `StreamingDecisionService` for Web, iOS, Android, Android TV & Apple TV |
 | **LFX-009** | `[ ]` | Phase 1 | `server` | Build `MediaStreamController` with 4 MB `ResourceRegion` HTTP 206 Direct Play |
 | **LFX-010** | `[ ]` | Phase 1 | `server` | Build `CatalogService` & `LibraryController` (`/sections`, `/scan`, `/media/{id}`) |
@@ -174,7 +174,7 @@ flowchart LR
 - **Commit**: `[LFX-006] feat(server): implement filename parser, NIO folder scanner, and live WatchService`
 
 #### `LFX-007` — Implement `FFprobeService` Using Java 25 Records & `StructuredTaskScope`
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-006`
 - **Deliverables**:
   - Define immutable Jackson-mapped Java 25 records (`FFprobeOutput`, `FFprobeStream`, `FFprobeFormat`).
