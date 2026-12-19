@@ -63,7 +63,7 @@ flowchart LR
 | **LFX-007** | `[x]` | Phase 1 | `server` | Implement `FFprobeService` using Java 25 Records & `StructuredTaskScope` |
 | **LFX-008** | `[x]` | Phase 1 | `server` | Implement 3-tier `StreamingDecisionService` for Web, iOS, Android, Android TV & Apple TV |
 | **LFX-009** | `[x]` | Phase 1 | `server` | Build `MediaStreamController` with 4 MB `ResourceRegion` HTTP 206 Direct Play |
-| **LFX-010** | `[ ]` | Phase 1 | `server` | Build `CatalogService` & `LibraryController` (`/sections`, `/scan`, `/media/{id}`) |
+| **LFX-010** | `[x]` | Phase 1 | `server` | Build `CatalogService` & `LibraryController` (`/sections`, `/scan`, `/media/{id}`) |
 | **LFX-011** | `[ ]` | Phase 1 | `server` | Build cross-device `PlaybackService` & `PlaybackController` (`/playback/progress`) |
 | **LFX-012** | `[ ]` | Phase 2 | `server` | Implement Spring Security 7.x stateless JWT authentication & login rate limiting |
 | **LFX-013** | `[ ]` | Phase 2 | `server` | Implement HMAC-signed `StreamTokenService` for native `<video>`, `AVPlayer` & `ExoPlayer` |
@@ -207,7 +207,7 @@ flowchart LR
 - **Commit**: `[LFX-009] feat(server): implement ResourceRegion HTTP 206 Direct Play streaming controller`
 
 #### `LFX-010` — Build `CatalogService` & `LibraryController` (`/sections`, `/scan`, `/media/{id}`)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-007`, `LFX-008`
 - **Deliverables**:
   - Create Java 25 response records (`MediaItemDto`, `SubtitleTrackDto`, `CatalogRowDto`, `CatalogSectionsResponse`, `SeriesDetailDto`).
