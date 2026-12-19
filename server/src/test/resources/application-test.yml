@@ -24,3 +24,11 @@ locaflix:
   app:
     version: 0.1.0-TEST
     server-name: Locaflix Test Server
+  media:
+    library-paths: []
+    scratch-dir: ./target/test-scratch
+    direct-play-chunk-bytes: 4194304
+    watch-enabled: false
+    scan-batch-size: 50
+    tmdb-api-key: ""
+    tmdb-base-url: https://api.themoviedb.org/3

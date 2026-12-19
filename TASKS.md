@@ -59,7 +59,7 @@ flowchart LR
 | **LFX-003** | `[x]` | Phase 0 | `infra` | Configure GitHub Actions CI workflows for Server, SDK, Clients, and E2E |
 | **LFX-004** | `[x]` | Phase 1 | `server` | Configure SQLite WAL mode, Liquibase migrations & implement core JPA domain entities |
 | **LFX-005** | `[x]` | Phase 1 | `server` | Implement Spring Data JPA repositories & Virtual Thread WAL concurrency tests |
-| **LFX-006** | `[ ]` | Phase 1 | `server` | Build filename metadata parser, `FolderScannerService` & `LibraryWatchService` |
+| **LFX-006** | `[x]` | Phase 1 | `server` | Build filename metadata parser, `FolderScannerService` & `LibraryWatchService` |
 | **LFX-007** | `[ ]` | Phase 1 | `server` | Implement `FFprobeService` using Java 25 Records & `StructuredTaskScope` |
 | **LFX-008** | `[ ]` | Phase 1 | `server` | Implement 3-tier `StreamingDecisionService` for Web, iOS, Android, Android TV & Apple TV |
 | **LFX-009** | `[ ]` | Phase 1 | `server` | Build `MediaStreamController` with 4 MB `ResourceRegion` HTTP 206 Direct Play |
@@ -162,7 +162,7 @@ flowchart LR
 - **Commit**: `[LFX-005] feat(server): add JPA repositories and SQLite WAL virtual-thread concurrency tests`
 
 #### `LFX-006` — Build Filename Metadata Parser, `FolderScannerService` & `LibraryWatchService`
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-005`
 - **Deliverables**:
   - Implement `MediaFilenameParser` returning Java 25 `ParsedMediaFilename` records (distinguishing standalone movies `Title (2024)` from episodic TV `Show.Name.S01E02`), Plex/Kodi `NfoMetadataParser`, and clean `MetadataEnricher` / optional TMDB enrichment hook (activated when `TMDB_API_KEY` is configured).

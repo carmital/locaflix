@@ -26,3 +26,13 @@ locaflix:
   app:
     version: 0.1.0-SNAPSHOT
     server-name: ${LOCAFLIX_SERVER_NAME:Locaflix Home Server}
+  media:
+    library-paths:
+      - ./media/movies
+      - ./media/series
+    scratch-dir: ./data/scratch
+    direct-play-chunk-bytes: 4194304
+    watch-enabled: ${LOCAFLIX_WATCH_ENABLED:true}
+    scan-batch-size: 50
+    tmdb-api-key: ${TMDB_API_KEY:}
+    tmdb-base-url: https://api.themoviedb.org/3
