@@ -8,8 +8,10 @@ import java.time.Instant;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -67,6 +69,22 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.joining("; "));
         log.debug("Constraint violation at path={}: {}", request.getRequestURI(), detail);
         return buildProblemDetail(HttpStatus.BAD_REQUEST, "Validation Failed", detail, "validation-error", request);
+    }
+
+    @ExceptionHandler(RangeNotSatisfiableException.class)
+    public ResponseEntity<ProblemDetail> handleRangeNotSatisfiable(
+            final RangeNotSatisfiableException ex,
+            final HttpServletRequest request) {
+        log.debug("Invalid byte range at path={}: {}", request.getRequestURI(), ex.getMessage());
+        final ProblemDetail problem = buildProblemDetail(
+                HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE,
+                "Requested Range Not Satisfiable",
+                ex.getMessage(),
+                "range-not-satisfiable",
+                request);
+        return ResponseEntity.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                .header(HttpHeaders.CONTENT_RANGE, "bytes */" + ex.getContentLength())
+                .body(problem);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

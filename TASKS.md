@@ -62,7 +62,7 @@ flowchart LR
 | **LFX-006** | `[x]` | Phase 1 | `server` | Build filename metadata parser, `FolderScannerService` & `LibraryWatchService` |
 | **LFX-007** | `[x]` | Phase 1 | `server` | Implement `FFprobeService` using Java 25 Records & `StructuredTaskScope` |
 | **LFX-008** | `[x]` | Phase 1 | `server` | Implement 3-tier `StreamingDecisionService` for Web, iOS, Android, Android TV & Apple TV |
-| **LFX-009** | `[ ]` | Phase 1 | `server` | Build `MediaStreamController` with 4 MB `ResourceRegion` HTTP 206 Direct Play |
+| **LFX-009** | `[x]` | Phase 1 | `server` | Build `MediaStreamController` with 4 MB `ResourceRegion` HTTP 206 Direct Play |
 | **LFX-010** | `[ ]` | Phase 1 | `server` | Build `CatalogService` & `LibraryController` (`/sections`, `/scan`, `/media/{id}`) |
 | **LFX-011** | `[ ]` | Phase 1 | `server` | Build cross-device `PlaybackService` & `PlaybackController` (`/playback/progress`) |
 | **LFX-012** | `[ ]` | Phase 2 | `server` | Implement Spring Security 7.x stateless JWT authentication & login rate limiting |
@@ -196,7 +196,7 @@ flowchart LR
 - **Commit**: `[LFX-008] feat(server): implement 3-tier StreamingDecisionService across 5 client platforms`
 
 #### `LFX-009` — Build `MediaStreamController` (`ResourceRegion` HTTP 206 Byte-Range Direct Play)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-008`
 - **Deliverables**:
   - Implement `ByteRangeService` & `MediaStreamController` (`GET /api/v1/media/{id}/stream`) returning `ResponseEntity<ResourceRegion>` with `206 Partial Content`, `Accept-Ranges: bytes`, accurate MIME detection (`video/mp4`, `video/x-matroska`, `video/webm`), and a configurable 4 MB (`4,194,304` bytes) chunk window.
