@@ -12,11 +12,16 @@ These coding standards are mandatory for all backend code in `server/`.
 2. **Sealed Types & Exhaustive Pattern Matching**:
    - Model finite domain states and outcomes (e.g., `StreamingDecision`, device pairing states, token verification results) using `sealed interface ... permits ...` with `record` implementations.
    - Always use exhaustive `switch` expressions with type pattern matching (`case DirectPlay(var mime, var chunk) -> ...`). Avoid catch-all `default` branches on sealed types so the compiler enforces exhaustiveness.
-3. **Virtual Threads & `StructuredTaskScope`**:
+3. **Virtual Threads, `ScopedValue` & `StructuredTaskScope`**:
    - Keep `spring.threads.virtual.enabled=true` enabled globally. Never pool virtual threads in fixed thread pools.
-   - Supervise all multi-step concurrent work and external subprocesses (`ffprobe`, `ffmpeg`) using `StructuredTaskScope`, draining `stdout` and `stderr` concurrently on virtual threads without blocking OS carrier threads.
+   - Use **`ScopedValue` (JEP 506)** instead of `ThreadLocal` for immutable per-request / virtual-thread context propagation (e.g., `userId`, `ClientPlatform`, trace context).
+   - Supervise multi-step concurrent work and external subprocesses (`ffprobe`, `ffmpeg`) using **`StructuredTaskScope` (JEP 505, `--enable-preview` in JDK 25)**, draining `stdout` and `stderr` concurrently on virtual threads without blocking OS carrier threads.
    - Guarantee subprocess cleanup (`process.destroyForcibly()`) in `finally` blocks or scope shutdown hooks on timeout or cancellation.
-4. **Null Safety, `final` Parameters & Modern NIO**:
+4. **Java 25 Idioms (Unnamed Patterns, Stream Gatherers & Flexible Constructors)**:
+   - Use **Unnamed Variables & Patterns (`_`, JEP 456)** for intentionally ignored catch exceptions, lambda parameters, and record pattern fields (`case DirectPlay(final var mime, _)`).
+   - Use **Stream Gatherers (`Stream.gather(Gatherers.windowFixed(...))`, JEP 485)** for chunked batching (e.g., SQLite WAL ingestion batches, storyboard grid rows) instead of manual index/`subList` loops.
+   - Use **Flexible Constructor Bodies (JEP 513)** for pre-`super(...)` / pre-`this(...)` argument validation and normalization where helpful.
+5. **Null Safety, `final` Parameters & Modern NIO**:
    - Mark **every method and constructor parameter `final` by default** (e.g., `public MediaItemDto getMedia(final Long id)`) unless there is a concrete, documented justification not to.
    - Never return `null` for collections or maps; return `List.of()`, `Set.of()`, or `Map.of()`.
    - Return `Optional<T>` from lookups that may be absent; never use `Optional` as a field or method parameter.
