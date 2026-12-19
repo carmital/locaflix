@@ -61,7 +61,7 @@ flowchart LR
 | **LFX-005** | `[x]` | Phase 1 | `server` | Implement Spring Data JPA repositories & Virtual Thread WAL concurrency tests |
 | **LFX-006** | `[x]` | Phase 1 | `server` | Build filename metadata parser, `FolderScannerService` & `LibraryWatchService` |
 | **LFX-007** | `[x]` | Phase 1 | `server` | Implement `FFprobeService` using Java 25 Records & `StructuredTaskScope` |
-| **LFX-008** | `[ ]` | Phase 1 | `server` | Implement 3-tier `StreamingDecisionService` for Web, iOS, Android, Android TV & Apple TV |
+| **LFX-008** | `[x]` | Phase 1 | `server` | Implement 3-tier `StreamingDecisionService` for Web, iOS, Android, Android TV & Apple TV |
 | **LFX-009** | `[ ]` | Phase 1 | `server` | Build `MediaStreamController` with 4 MB `ResourceRegion` HTTP 206 Direct Play |
 | **LFX-010** | `[ ]` | Phase 1 | `server` | Build `CatalogService` & `LibraryController` (`/sections`, `/scan`, `/media/{id}`) |
 | **LFX-011** | `[ ]` | Phase 1 | `server` | Build cross-device `PlaybackService` & `PlaybackController` (`/playback/progress`) |
@@ -185,7 +185,7 @@ flowchart LR
 - **Commit**: `[LFX-007] feat(server): implement FFprobeService with Java 25 records and StructuredTaskScope`
 
 #### `LFX-008` — Implement 3-Tier `StreamingDecisionService` Across All 5 Client Platforms
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-004`
 - **Deliverables**:
   - Create `sealed interface StreamingDecision` (`DirectPlay`, `DirectStreamRemux`, `HlsTranscode`).
