@@ -55,7 +55,7 @@ flowchart LR
 | Task ID | Status | Phase | Scope | Summary |
 | :--- | :---: | :--- | :--- | :--- |
 | **LFX-001** | `[x]` | Phase 0 | `repo` | Initialize Git monorepo, root Node workspaces, `.gitignore`, and baseline docs |
-| **LFX-002** | `[ ]` | Phase 0 | `server` | Scaffold Spring Boot 4.1.x (Java 25 LTS) server, Virtual Threads & `/api/v1/health` |
+| **LFX-002** | `[x]` | Phase 0 | `server` | Scaffold Spring Boot 4.1.x (Java 25 LTS) server, Virtual Threads & `/api/v1/health` |
 | **LFX-003** | `[ ]` | Phase 0 | `infra` | Configure GitHub Actions CI workflows for Server, SDK, Clients, and E2E |
 | **LFX-004** | `[ ]` | Phase 1 | `server` | Configure SQLite WAL mode & implement core JPA domain entities |
 | **LFX-005** | `[ ]` | Phase 1 | `server` | Implement Spring Data JPA repositories & Virtual Thread WAL concurrency tests |
@@ -112,7 +112,7 @@ flowchart LR
 - **Commit**: `[LFX-001] chore(repo): initialize git monorepo, workspaces, and design specifications`
 
 #### `LFX-002` — Scaffold Spring Boot 4.1.x (Java 25 LTS) Server & Health Probe Endpoint
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-001`
 - **Deliverables**:
   - Create `server/pom.xml` targeting Java 25 LTS and Spring Boot 4.1.x (`spring-boot-starter-web`, `spring-boot-starter-data-jpa`, `spring-boot-starter-security`, `spring-boot-starter-validation`, `sqlite-jdbc`, `hibernate-community-dialects`, `jjwt`, `jmdns`).

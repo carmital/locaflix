@@ -1,0 +1,12 @@
+spring:
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 0
+
+locaflix:
+  app:
+    version: 0.1.0-TEST
+    server-name: Locaflix Test Server

@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: locaflix-server
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${LOCAFLIX_PORT:8080}
+
+locaflix:
+  app:
+    version: 0.1.0-SNAPSHOT
+    server-name: ${LOCAFLIX_SERVER_NAME:Locaflix Home Server}
