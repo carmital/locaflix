@@ -64,7 +64,7 @@ flowchart LR
 | **LFX-008** | `[x]` | Phase 1 | `server` | Implement 3-tier `StreamingDecisionService` for Web, iOS, Android, Android TV & Apple TV |
 | **LFX-009** | `[x]` | Phase 1 | `server` | Build `MediaStreamController` with 4 MB `ResourceRegion` HTTP 206 Direct Play |
 | **LFX-010** | `[x]` | Phase 1 | `server` | Build `CatalogService` & `LibraryController` (`/sections`, `/scan`, `/media/{id}`) |
-| **LFX-011** | `[ ]` | Phase 1 | `server` | Build cross-device `PlaybackService` & `PlaybackController` (`/playback/progress`) |
+| **LFX-011** | `[x]` | Phase 1 | `server` | Build cross-device `PlaybackService` & `PlaybackController` (`/playback/progress`) |
 | **LFX-012** | `[ ]` | Phase 2 | `server` | Implement Spring Security 7.x stateless JWT authentication & login rate limiting |
 | **LFX-013** | `[ ]` | Phase 2 | `server` | Implement HMAC-signed `StreamTokenService` for native `<video>`, `AVPlayer` & `ExoPlayer` |
 | **LFX-014** | `[ ]` | Phase 2 | `server` | Implement dual-origin CORS, Private Network Access (`PNA`) filter & JmDNS broadcaster |
@@ -219,7 +219,7 @@ flowchart LR
 - **Commit**: `[LFX-010] feat(server): implement CatalogService and LibraryController REST endpoints`
 
 #### `LFX-011` — Build Cross-Device `PlaybackService` & `PlaybackController`
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-010`
 - **Deliverables**:
   - Implement `PlaybackService` & `PlaybackController` (`POST /api/v1/playback/progress`, `GET /api/v1/playback/continue-watching`).
