@@ -88,7 +88,7 @@ flowchart LR
 | **LFX-030** | `[x]` | Phase 6 | `web`, `core-sdk` | Build Client Settings Center (endpoints, quality, subtitles) & About Page (versions, credits, copyright) |
 | **LFX-031** | `[x]` | Phase 6 | `server` | Implement Admin-only (`ROLE_ADMIN`) Server Configuration API, persisted settings & system telemetry |
 | **LFX-032** | `[x]` | Phase 6 | `web`, `e2e` | Build Admin-only Server Configuration Portal UI & RBAC Playwright E2E suite |
-| **LFX-033** | `[ ]` | Phase 7 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
+| **LFX-033** | `[x]` | Phase 7 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
 | **LFX-034** | `[ ]` | Phase 7 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
 | **LFX-035** | `[ ]` | Phase 7 | `mobile` | Build `MobilePlayerScreen` (`AVPlayer`/`ExoPlayer`, gestures, PiP, AirPlay & heartbeats) |
 | **LFX-036** | `[ ]` | Phase 7 | `mobile` | Build `QrPairScannerScreen` for instant TV login & Mobile Maestro E2E flows |
@@ -509,7 +509,7 @@ flowchart LR
 ### Phase 7: Mobile Client — iOS & Android (`apps/mobile`)
 
 #### `LFX-033` — Scaffold `apps/mobile` (React Native iOS & Android), mDNS Bridge & Login
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `mobile` | **Depends On**: `LFX-022`
 - **Deliverables**:
   - Scaffold `apps/mobile` (React Native TypeScript) consuming `@locaflix/core-sdk`, mapping `Platform.OS === 'ios' ? 'IOS' : 'ANDROID'`.

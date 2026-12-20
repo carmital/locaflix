@@ -1,0 +1,18 @@
+{
+  "name": "LocaflixMobile",
+  "displayName": "Locaflix",
+  "ios": {
+    "bundleIdentifier": "com.locaflix.mobile",
+    "NSLocalNetworkUsageDescription": "Locaflix discovers your local Locaflix media server over Bonjour (mDNS) for Direct Play streaming.",
+    "NSBonjourServices": ["_locaflix._tcp"],
+    "UIBackgroundModes": ["audio"]
+  },
+  "android": {
+    "package": "com.locaflix.mobile",
+    "permissions": [
+      "android.permission.INTERNET",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.CAMERA"
+    ]
+  }
+}

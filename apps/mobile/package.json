@@ -1,0 +1,31 @@
+{
+  "name": "@locaflix/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "react-native start",
+    "ios": "react-native run-ios",
+    "android": "react-native run-android",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run --passWithNoTests --exclude \"**/*.test.tsx\" --exclude \"**/*.integration.test.*\"",
+    "test:component": "vitest run --passWithNoTests --exclude \"**/*.integration.test.*\" .test.tsx",
+    "test:integration": "vitest run --passWithNoTests .integration.test."
+  },
+  "dependencies": {
+    "@locaflix/core-sdk": "*",
+    "@tanstack/react-query": "^5.90.0",
+    "react": "^19.1.0",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.4",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "jsdom": "^26.1.0",
+    "msw": "^2.10.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
