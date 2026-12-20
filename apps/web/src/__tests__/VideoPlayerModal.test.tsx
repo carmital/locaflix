@@ -140,6 +140,60 @@ describe('VideoPlayerModal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('should restart at 0 seconds and resume playback when Start from Beginning is clicked', async () => {
+    // Arrange
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const apiClient = new LocaflixApiClient({
+      platform: 'WEB',
+      getBaseUrl: () => 'http://localhost:8080',
+      getNetworkMode: () => 'LAN',
+      getAccessToken: () => 'jwt',
+      getRefreshToken: () => null,
+    });
+    vi.spyOn(apiClient, 'issueStreamToken').mockResolvedValue({
+      streamToken: 'scoped-tok-restart',
+      expiresAt: '2026-12-20T06:00:00Z',
+    });
+    const progressSpy = vi.spyOn(apiClient, 'recordPlaybackProgress').mockResolvedValue({
+      mediaId: 12,
+      positionSeconds: 0,
+      durationSeconds: 600,
+      progressPercent: 0,
+      completed: false,
+      lastClientPlatform: 'WEB',
+      updatedAt: '2026-12-20T00:00:00Z',
+      nextEpisodeMediaId: null,
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <VideoPlayerModal item={DIRECT_PLAY_MEDIA} apiClient={apiClient} onClose={vi.fn()} />
+      </QueryClientProvider>,
+    );
+
+    const video = screen.getByTestId('locaflix-video-element') as HTMLVideoElement;
+    await waitFor(() => {
+      expect(video.src).toContain('scoped-tok-restart');
+    });
+
+    // Seek forward first, then click Start from Beginning
+    fireEvent.keyDown(window, { key: 'l' });
+    expect(video.currentTime).toBe(10);
+    (HTMLMediaElement.prototype.play as ReturnType<typeof vi.fn>).mockClear();
+
+    fireEvent.click(screen.getByRole('button', { name: /start from beginning/i }));
+
+    // Assert
+    expect(video.currentTime).toBe(0);
+    expect(usePlayerStore.getState().currentTimeSeconds).toBe(0);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(progressSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ mediaId: 12, positionSeconds: 0 }),
+      );
+    });
+  });
+
   it('should attach Hls.js for HLS streams, switch quality to 720p, and destroy Hls on unmount', async () => {
     // Arrange
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
