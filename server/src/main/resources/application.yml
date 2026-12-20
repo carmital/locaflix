@@ -77,3 +77,10 @@ locaflix:
     mdns-enabled: ${LOCAFLIX_MDNS_ENABLED:true}
     mdns-service-type: _locaflix._tcp.local.
     mdns-service-name: Locaflix
+  transcode:
+    segment-duration-seconds: 3.0
+    idle-timeout-seconds: 60
+    segment-wait-timeout-ms: 15000
+    reaper-interval-ms: 15000
+    seek-ahead-threshold-segments: 4
+    ffmpeg-binary: ${LOCAFLIX_FFMPEG_BIN:ffmpeg}

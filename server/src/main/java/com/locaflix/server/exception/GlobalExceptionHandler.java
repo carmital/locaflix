@@ -103,6 +103,19 @@ public class GlobalExceptionHandler {
                 .body(problem);
     }
 
+    @ExceptionHandler(TranscodeException.class)
+    public ProblemDetail handleTranscodeError(
+            final TranscodeException ex,
+            final HttpServletRequest request) {
+        log.warn("Transcoding failure at path={}: {}", request.getRequestURI(), ex.getMessage());
+        return buildProblemDetail(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Transcoding Unavailable",
+                ex.getMessage(),
+                "transcode-error",
+                request);
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleIllegalArgument(
             final IllegalArgumentException ex,

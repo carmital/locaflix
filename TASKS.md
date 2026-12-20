@@ -69,7 +69,7 @@ flowchart LR
 | **LFX-013** | `[x]` | Phase 2 | `server` | Implement HMAC-signed `StreamTokenService` for native `<video>`, `AVPlayer` & `ExoPlayer` |
 | **LFX-014** | `[x]` | Phase 2 | `server` | Implement dual-origin CORS, Private Network Access (`PNA`) filter & JmDNS broadcaster |
 | **LFX-015** | `[x]` | Phase 2 | `server` | Implement TV 10-foot QR / 6-digit PIN `DevicePairingService` & endpoints |
-| **LFX-016** | `[ ]` | Phase 3 | `server` | Build `TranscodingService` supervisor (`-c:v copy` fMP4 Remux, GPU HLS & `-ss` seek) |
+| **LFX-016** | `[x]` | Phase 3 | `server` | Build `TranscodingService` supervisor (`-c:v copy` fMP4 Remux, GPU HLS & `-ss` seek) |
 | **LFX-017** | `[ ]` | Phase 3 | `server` | Build `HlsController` serving virtual VOD `.m3u8`, `init.mp4`, and `.ts`/`.m4s` segments |
 | **LFX-018** | `[ ]` | Phase 3 | `server` | Implement `SubtitleService` & `SubtitleController` (SRT & embedded MKV -> WebVTT) |
 | **LFX-019** | `[ ]` | Phase 3 | `server` | Implement `ArtworkService` & `StoryboardService` (posters, backdrops & VTT scrub sprites) |
@@ -287,7 +287,7 @@ flowchart LR
 ### Phase 3: FFmpeg Direct Stream Remux, GPU HLS Transcoding, Subtitles & Storyboards
 
 #### `LFX-016` — Build `TranscodingService` Supervisor (fMP4 Remux, GPU HLS & `-ss` Keyframe Seek)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-008`
 - **Deliverables**:
   - Implement virtual VOD playlist generator calculating exact 3-second segment entries from `durationSeconds`.
