@@ -474,6 +474,50 @@ export function VideoPlayerModal({
     video.volume = volume;
   }, [isMuted, volume]);
 
+  const syncActiveSubtitleCues = useCallback((): void => {
+    const video = videoRef.current;
+    if (!video || !video.textTracks || activeSubtitleTrackIndex === null) {
+      setActiveSubtitleLines((prev) => (prev.length === 0 ? prev : []));
+      return;
+    }
+
+    let selectedTrack: TextTrack | null = null;
+    for (let i = 0; i < video.textTracks.length; i++) {
+      const domTrack = video.textTracks[i];
+      const dtoTrack = item.subtitles[i];
+      if (!domTrack || !dtoTrack) {
+        continue;
+      }
+      if (dtoTrack.streamIndex === activeSubtitleTrackIndex) {
+        selectedTrack = domTrack;
+        break;
+      }
+    }
+
+    if (!selectedTrack || !selectedTrack.activeCues || selectedTrack.activeCues.length === 0) {
+      setActiveSubtitleLines((prev) => (prev.length === 0 ? prev : []));
+      return;
+    }
+
+    const lines: string[] = [];
+    for (let i = 0; i < selectedTrack.activeCues.length; i++) {
+      const cue = selectedTrack.activeCues[i];
+      if (cue && 'text' in cue && typeof (cue as VTTCue).text === 'string') {
+        const text = stripWebVttTags((cue as VTTCue).text).trim();
+        if (text.length > 0) {
+          lines.push(text);
+        }
+      }
+    }
+
+    setActiveSubtitleLines((prev) => {
+      if (prev.length === lines.length && prev.every((line, idx) => line === lines[idx])) {
+        return prev;
+      }
+      return lines;
+    });
+  }, [activeSubtitleTrackIndex, item.subtitles]);
+
   // Sync active subtitle track on DOM <video>.textTracks (hidden mode -> custom overlay above time bar)
   useEffect(() => {
     const video = videoRef.current;
@@ -502,30 +546,12 @@ export function VideoPlayerModal({
       return;
     }
 
-    const extractActiveCueLines = (): void => {
-      if (!selectedTrack || !selectedTrack.activeCues || selectedTrack.activeCues.length === 0) {
-        setActiveSubtitleLines([]);
-        return;
-      }
-      const lines: string[] = [];
-      for (let i = 0; i < selectedTrack.activeCues.length; i++) {
-        const cue = selectedTrack.activeCues[i];
-        if (cue && 'text' in cue && typeof (cue as VTTCue).text === 'string') {
-          const text = stripWebVttTags((cue as VTTCue).text).trim();
-          if (text.length > 0) {
-            lines.push(text);
-          }
-        }
-      }
-      setActiveSubtitleLines(lines);
-    };
-
-    extractActiveCueLines();
-    selectedTrack.addEventListener('cuechange', extractActiveCueLines);
+    syncActiveSubtitleCues();
+    selectedTrack.addEventListener('cuechange', syncActiveSubtitleCues);
     return () => {
-      selectedTrack?.removeEventListener('cuechange', extractActiveCueLines);
+      selectedTrack?.removeEventListener('cuechange', syncActiveSubtitleCues);
     };
-  }, [activeSubtitleTrackIndex, item.subtitles, streamToken]);
+  }, [activeSubtitleTrackIndex, item.subtitles, streamToken, syncActiveSubtitleCues]);
 
   const qualityOptions: readonly QualityMenuItem[] = useMemo(() => {
     const list: QualityMenuItem[] = [];
@@ -637,6 +663,7 @@ export function VideoPlayerModal({
               lastKnownPositionRef.current = video.currentTime;
             }
             setProgress(lastKnownPositionRef.current, video.duration || item.durationSeconds);
+            syncActiveSubtitleCues();
           }}
           className="h-full max-h-screen w-full object-contain"
         >
@@ -648,6 +675,7 @@ export function VideoPlayerModal({
                 srcLang={track.languageCode}
                 label={track.label}
                 src={apiClient.buildSubtitleUrl(item.id, track.streamIndex, streamToken)}
+                onLoad={syncActiveSubtitleCues}
               />
             ))}
         </video>
