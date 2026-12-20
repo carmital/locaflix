@@ -1,6 +1,6 @@
 # Locaflix — Implementation Task Backlog & Git Tracking
 
-This document breaks down the **Locaflix** architecture ([ARCHITECTURE.md](./ARCHITECTURE.md), [HIGH_LEVEL_DESIGN.md](./HIGH_LEVEL_DESIGN.md), [DETAILED_DESIGN.md](./DETAILED_DESIGN.md)) into **43 atomic, commit-sized engineering tasks (`LFX-001` – `LFX-043`)**.
+This document breaks down the **Locaflix** architecture ([ARCHITECTURE.md](./ARCHITECTURE.md), [HIGH_LEVEL_DESIGN.md](./HIGH_LEVEL_DESIGN.md), [DETAILED_DESIGN.md](./DETAILED_DESIGN.md)) into **48 atomic, commit-sized engineering tasks (`LFX-001` – `LFX-048`)**.
 
 ---
 
@@ -35,6 +35,8 @@ flowchart LR
     P7["Phase 7: iOS & Android Client\napps/mobile (LFX-033 to LFX-036)"]
     P8["Phase 8: Android TV & Apple TV\napps/tv (LFX-037 to LFX-040)"]
     P9["Phase 9: Docker, Tunnels &\nRelease Hardening (LFX-041 to LFX-043)"]
+    P10["Phase 10: Mobile & TV Store Releases\nPlay Store & App Store (LFX-044 to LFX-045)"]
+    P11["Phase 11: Server CLI Distribution\nHomebrew, apt-get & wget (LFX-046 to LFX-048)"]
 
     P0 --> P1
     P1 --> P2
@@ -48,6 +50,10 @@ flowchart LR
     P6 --> P9
     P7 --> P9
     P8 --> P9
+    P7 --> P10
+    P8 --> P10
+    P9 --> P10
+    P9 --> P11
 ```
 
 ---
@@ -99,6 +105,11 @@ flowchart LR
 | **LFX-041** | `[ ]` | Phase 9 | `infra` | Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS deployment configs |
 | **LFX-042** | `[ ]` | Phase 9 | `server` | Build Virtual Thread load benchmark & idle transcode session leak/reaper tests |
 | **LFX-043** | `[ ]` | Phase 9 | `repo` | Export OpenAPI 3.1 contract, write comprehensive `README.md` & run final 4-tier audit |
+| **LFX-044** | `[ ]` | Phase 10 | `mobile`, `infra` | Configure signing, store metadata & CI/CD release of Android & iOS mobile apps to Google Play & Apple App Store |
+| **LFX-045** | `[ ]` | Phase 10 | `tv`, `infra` | Configure TV assets, Leanback/tvOS compliance & CI/CD release of Android TV & Apple TV apps to official stores |
+| **LFX-046** | `[ ]` | Phase 11 | `infra`, `server` | Package & publish `locaflix-server` to a Homebrew Tap (`brew install` & `brew services` daemon) |
+| **LFX-047** | `[ ]` | Phase 11 | `infra`, `server` | Build signed Debian/Ubuntu `.deb` package, `systemd` service & APT repository (`apt-get install locaflix-server`) |
+| **LFX-048** | `[ ]` | Phase 11 | `infra`, `server` | Publish standalone `wget` release bundles, SHA-256 checksums & verified one-line shell installer script |
 
 ---
 
@@ -635,3 +646,63 @@ flowchart LR
 - **Required Tests**:
   - **All 4 Tiers**: Full green build across `server`, `packages/core-sdk`, `apps/web`, `apps/mobile`, `apps/tv`, and `e2e`
 - **Commit**: `[LFX-043] docs(repo): export OpenAPI 3.1 spec, add comprehensive README, and complete 4-tier audit`
+
+---
+
+### Phase 10: Mobile & TV Official Store Deployment & Release (Google Play & Apple App Store)
+
+#### `LFX-044` — Release Mobile Apps (`apps/mobile`) to Google Play Store & Apple App Store
+- **Status**: `[ ]`
+- **Scope**: `mobile`, `infra` | **Depends On**: `LFX-036`, `LFX-043`
+- **Deliverables**:
+  - **Android (Google Play Store)**: Configure release keystore signing (`release.keystore` via encrypted CI secrets), ProGuard/R8 shrinking rules, Android App Bundle (`.aab`) build pipeline, Play Console internal/closed/production track deployment via Fastlane `supply` / GitHub Actions, store listing copy, screenshots, privacy policy & camera/network permission declarations.
+  - **iOS (Apple App Store)**: Configure App Store Connect bundle ID (`com.locaflix.mobile`), automatic signing / Fastlane `match`, TestFlight & App Store submission workflow, privacy manifest (`PrivacyInfo.xcprivacy`), `NSLocalNetworkUsageDescription` + `_locaflix._tcp` Bonjour App Review notes, and store screenshots.
+- **Required Tests**:
+  - **Integration / Release Verification**: Release config & Fastlane lane validation, signed `.aab`/`.ipa` build dry-run checks, and store metadata/manifest schema tests
+- **Commit**: `[LFX-044] feat(mobile): configure Google Play and Apple App Store release pipelines and metadata`
+
+#### `LFX-045` — Release Living-Room TV Apps (`apps/tv`) to Google Play (Android TV) & Apple App Store (tvOS)
+- **Status**: `[ ]`
+- **Scope**: `tv`, `infra` | **Depends On**: `LFX-040`, `LFX-044`
+- **Deliverables**:
+  - **Android TV (Google Play TV Track)**: Configure Android TV Leanback manifest flags (`android.software.leanback`, `android.hardware.touchscreen=false`), 320×180 xhdpi TV banner, 10-foot screenshots, D-pad-only review checklist, and signed `.aab` upload workflow for the Android TV Play Store track.
+  - **Apple TV (`tvOS` App Store)**: Configure `tvOS` bundle ID (`com.locaflix.tv`), Top Shelf & parallax layered app icon assets, Siri Remote navigation compliance checklist, `PrivacyInfo.xcprivacy`, and TestFlight / tvOS App Store Connect release workflow.
+- **Required Tests**:
+  - **Integration / Release Verification**: TV manifest/Leanback & tvOS Info.plist compliance validation tests and Fastlane release lane dry-run checks
+- **Commit**: `[LFX-045] feat(tv): configure Android TV and Apple TV (tvOS) official store release pipelines`
+
+---
+
+### Phase 11: Server CLI & Package Manager Distribution (Homebrew, `apt-get` & `wget`)
+
+> Note: Locaflix Server is self-hosted infrastructure and is intentionally distributed via developer/sysadmin package managers (`brew`, `apt-get`, `wget`, Docker) rather than desktop App Store / Microsoft Store channels.
+
+#### `LFX-046` — Publish Locaflix Server to Homebrew Tap (`brew install` & `brew services`)
+- **Status**: `[ ]`
+- **Scope**: `infra`, `server` | **Depends On**: `LFX-043`
+- **Deliverables**:
+  - Author Homebrew Formula (`packaging/homebrew/locaflix-server.rb`) declaring dependencies (`openjdk@25`, `ffmpeg`), wrapper launcher CLI (`locaflix-server`), default config directory (`etc/locaflix`), data directory (`var/locaflix`), and `service` stanza for `brew services start locaflix-server`.
+  - Add GitHub Actions release automation updating the `homebrew-locaflix` tap formula URL and SHA-256 digest automatically on every tagged GitHub Release (`v*.*.*`).
+- **Required Tests**:
+  - **Integration**: `brew audit --strict` / Ruby syntax & formula validation check in CI + formula test block (`locaflix-server --version` / health check)
+- **Commit**: `[LFX-046] feat(infra): add Homebrew tap formula and automated release publishing for locaflix-server`
+
+#### `LFX-047` — Build Signed Debian/Ubuntu `.deb` Package & APT Repository (`apt-get install`)
+- **Status**: `[ ]`
+- **Scope**: `infra`, `server` | **Depends On**: `LFX-043`
+- **Deliverables**:
+  - Build `.deb` packaging script/definition (`packaging/deb/`, e.g., via `nfpm` or `dpkg-deb`) installing the Spring Boot fat JAR + bundled web client under `/opt/locaflix/`, launcher `/usr/bin/locaflix-server`, config `/etc/locaflix/application.yml`, dedicated unprivileged `locaflix` system user, and `systemd` unit `/lib/systemd/system/locaflix.service` (`Depends: ffmpeg`).
+  - Automate GPG-signed APT repository metadata generation (`Packages.gz`, `Release`, `InRelease`) published via GitHub Pages / Releases so Debian & Ubuntu hosts can install via `apt-get update && sudo apt-get install locaflix-server`.
+- **Required Tests**:
+  - **Integration**: Automated Ubuntu container `.deb` install, `dpkg --info` / `lintian` verification, and service startup `/api/v1/health` probe test
+- **Commit**: `[LFX-047] feat(infra): add Debian/Ubuntu .deb package, systemd service, and signed APT repo workflow`
+
+#### `LFX-048` — Publish Direct `wget` Standalone Release Bundles & Verified One-Line Installer
+- **Status**: `[ ]`
+- **Scope**: `infra`, `server` | **Depends On**: `LFX-043`
+- **Deliverables**:
+  - Configure GitHub Release workflow publishing versioned standalone archives (`locaflix-server-<version>-linux-amd64.tar.gz`, `linux-arm64.tar.gz`, `macos-arm64.tar.gz`, `windows-amd64.zip`) with bundled web assets and `SHA256SUMS.txt`.
+  - Author POSIX-compliant one-line installer script (`packaging/scripts/install.sh`) supporting `wget -qO- https://github.com/carmital/locaflix/releases/latest/download/install.sh | sh`: verifies SHA-256 checksum, checks Java 25 + FFmpeg availability, installs to `/usr/local/lib/locaflix`, and optionally configures `systemd` / `launchd`.
+- **Required Tests**:
+  - **Unit / Integration**: `shellcheck` lint validation + isolated temp-dir installer test verifying download extraction, SHA-256 verification, and tamper rejection
+- **Commit**: `[LFX-048] feat(infra): add standalone wget release bundles, checksums, and verified installer script`
