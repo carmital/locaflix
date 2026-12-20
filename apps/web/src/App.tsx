@@ -82,7 +82,12 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
     <div className="min-h-screen bg-[#0a0a0f] text-slate-100">
       <Navbar
         activeCategory={category}
-        onCategoryChange={setCategory}
+        onCategoryChange={(nextCategory) => {
+          setCategory(nextCategory);
+          if (typeof window.scrollTo === 'function') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onOpenPairTv={() => setPairTvOpen(true)}
@@ -106,68 +111,99 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
           </div>
         )}
 
-        {catalogQuery.isSuccess && (
-          <>
-            {catalogQuery.data.featuredHero && searchQuery.trim().length === 0 && (
-              <HeroBanner
-                item={catalogQuery.data.featuredHero}
-                onPlay={(item) => setPlayingSession({ item, startFromBeginning: false })}
-                onMoreInfo={setSelectedMedia}
-              />
-            )}
+        {catalogQuery.isSuccess && (() => {
+          const isSearching = searchQuery.trim().length > 0;
+          const matchesCategory = (item: MediaItem): boolean => {
+            if (category === 'movies') {
+              return item.mediaType === 'MOVIE';
+            }
+            if (category === 'series') {
+              return item.mediaType === 'EPISODE';
+            }
+            return true;
+          };
 
-            {catalogQuery.data.continueWatching.length > 0 && searchQuery.trim().length === 0 && (
-              <MediaCarousel
-                id="continue-watching"
-                title="Continue Watching"
-                items={catalogQuery.data.continueWatching}
-                showProgress
-                onSelectItem={setSelectedMedia}
-                onPlayItem={(item) => setPlayingSession({ item, startFromBeginning: false })}
-              />
-            )}
+          const filteredContinueWatching = catalogQuery.data.continueWatching.filter(matchesCategory);
+          const filteredRows = catalogQuery.data.rows
+            .map((row) => ({
+              ...row,
+              items: row.items.filter(matchesCategory),
+            }))
+            .filter((row) => row.items.length > 0);
 
-            {catalogQuery.data.rows
-              .filter((row) => {
-                if (category === 'movies') {
-                  return row.items.some((item) => item.mediaType === 'MOVIE');
-                }
-                if (category === 'series') {
-                  return row.items.some((item) => item.mediaType === 'EPISODE');
-                }
-                return true;
-              })
-              .map((row) => {
-                const filteredItems =
-                  category === 'movies'
-                    ? row.items.filter((item) => item.mediaType === 'MOVIE')
-                    : category === 'series'
-                      ? row.items.filter((item) => item.mediaType === 'EPISODE')
-                      : row.items;
-                return (
-                  <MediaCarousel
-                    key={row.id}
-                    id={row.id}
-                    title={row.title}
-                    items={filteredItems}
-                    onSelectItem={setSelectedMedia}
-                    onPlayItem={(item) => setPlayingSession({ item, startFromBeginning: false })}
-                  />
-                );
-              })}
+          const uniqueCategoryCount = new Set(
+            filteredRows.flatMap((row) => row.items.map((item) => item.id)),
+          ).size;
 
-            {catalogQuery.data.rows.length === 0 && (
-              <div className="rounded-2xl border border-white/10 bg-[#12121c] p-12 text-center">
-                <p className="text-base font-semibold text-white">No media found</p>
-                <p className="mt-1 text-sm text-slate-400">
-                  {searchQuery.trim().length > 0
-                    ? `No results matched "${searchQuery}".`
-                    : 'Add videos to your library folders and trigger a scan.'}
-                </p>
-              </div>
-            )}
-          </>
-        )}
+          return (
+            <>
+              {category === 'all' && catalogQuery.data.featuredHero && !isSearching && (
+                <HeroBanner
+                  item={catalogQuery.data.featuredHero}
+                  onPlay={(item) => setPlayingSession({ item, startFromBeginning: false })}
+                  onMoreInfo={setSelectedMedia}
+                />
+              )}
+
+              {category !== 'all' && !isSearching && (
+                <section
+                  data-testid="category-header"
+                  className="flex flex-wrap items-baseline justify-between gap-3 border-b border-white/10 pb-4"
+                >
+                  <div>
+                    <h1 className="text-3xl font-extrabold tracking-tight text-white">
+                      {category === 'movies' ? 'Movies' : 'TV Shows'}
+                    </h1>
+                    <p className="mt-1 text-sm text-slate-400">
+                      {category === 'movies'
+                        ? `${uniqueCategoryCount} ${uniqueCategoryCount === 1 ? 'movie' : 'movies'} in your library`
+                        : `${uniqueCategoryCount} ${uniqueCategoryCount === 1 ? 'episode' : 'episodes'} in your library`}
+                    </p>
+                  </div>
+                </section>
+              )}
+
+              {filteredContinueWatching.length > 0 && !isSearching && (
+                <MediaCarousel
+                  id="continue-watching"
+                  title="Continue Watching"
+                  items={filteredContinueWatching}
+                  showProgress
+                  onSelectItem={setSelectedMedia}
+                  onPlayItem={(item) => setPlayingSession({ item, startFromBeginning: false })}
+                />
+              )}
+
+              {filteredRows.map((row) => (
+                <MediaCarousel
+                  key={row.id}
+                  id={row.id}
+                  title={row.title}
+                  items={row.items}
+                  onSelectItem={setSelectedMedia}
+                  onPlayItem={(item) => setPlayingSession({ item, startFromBeginning: false })}
+                />
+              ))}
+
+              {filteredRows.length === 0 && (
+                <div className="rounded-2xl border border-white/10 bg-[#12121c] p-12 text-center">
+                  <p className="text-base font-semibold text-white">
+                    {category === 'movies'
+                      ? 'No movies found'
+                      : category === 'series'
+                        ? 'No TV shows found'
+                        : 'No media found'}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-400">
+                    {isSearching
+                      ? `No results matched "${searchQuery}".`
+                      : 'Add videos to your library folders and trigger a scan.'}
+                  </p>
+                </div>
+              )}
+            </>
+          );
+        })()}
       </main>
 
       {selectedMedia && (

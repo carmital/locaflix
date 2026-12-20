@@ -60,12 +60,23 @@ export function Navbar({
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0a0f]/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              onCategoryChange('all');
+              if (searchQuery.length > 0) {
+                setDraftSearch('');
+                onSearchChange('');
+              }
+            }}
+            className="flex items-center gap-2 focus:outline-none"
+            aria-label="Locaflix Home"
+          >
             <Film className="h-6 w-6 text-red-500" aria-hidden="true" />
             <span className="text-xl font-extrabold tracking-tight text-white">
               LOCA<span className="text-red-500">FLIX</span>
             </span>
-          </div>
+          </button>
 
           <nav aria-label="Primary categories" className="flex items-center gap-1">
             {categories.map((cat) => (
