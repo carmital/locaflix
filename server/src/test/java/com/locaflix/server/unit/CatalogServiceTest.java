@@ -19,7 +19,9 @@ import com.locaflix.server.mapper.CatalogMapper;
 import com.locaflix.server.repository.MediaItemRepository;
 import com.locaflix.server.repository.PlaybackProgressRepository;
 import com.locaflix.server.repository.SeriesRepository;
+import com.locaflix.server.repository.UserRepository;
 import com.locaflix.server.service.CatalogService;
+import com.locaflix.server.service.ContentAccessPolicy;
 import com.locaflix.server.service.StreamingDecision;
 import com.locaflix.server.service.StreamingDecisionService;
 import java.util.List;
@@ -42,14 +44,17 @@ class CatalogServiceTest {
     private PlaybackProgressRepository playbackProgressRepository;
     @Mock
     private StreamingDecisionService streamingDecisionService;
+    @Mock
+    private UserRepository userRepository;
 
     private CatalogService catalogService;
 
     @BeforeEach
     void setUp() {
         final CatalogMapper mapper = Mappers.getMapper(CatalogMapper.class);
+        final ContentAccessPolicy policy = new ContentAccessPolicy(userRepository, mediaItemRepository);
         catalogService = new CatalogService(
-                mediaItemRepository, seriesRepository, playbackProgressRepository, streamingDecisionService, mapper);
+                mediaItemRepository, seriesRepository, playbackProgressRepository, streamingDecisionService, mapper, policy);
     }
 
     @Test

@@ -3,8 +3,8 @@ package com.locaflix.server.security;
 import com.locaflix.server.config.LocaflixSecurityProperties;
 import com.locaflix.server.dto.StreamTokenResponse;
 import com.locaflix.server.dto.StreamTokenResponseBuilder;
-import com.locaflix.server.exception.ResourceNotFoundException;
 import com.locaflix.server.repository.MediaItemRepository;
+import com.locaflix.server.service.ContentAccessPolicy;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
@@ -28,13 +28,12 @@ public class StreamTokenService {
 
     private final LocaflixSecurityProperties securityProperties;
     private final MediaItemRepository mediaItemRepository;
+    private final ContentAccessPolicy contentAccessPolicy;
     private final Clock clock;
 
     @Transactional(readOnly = true)
     public StreamTokenResponse issueStreamToken(final Long userId, final Long mediaId) {
-        if (!mediaItemRepository.existsById(mediaId)) {
-            throw new ResourceNotFoundException("Media item not found: " + mediaId);
-        }
+        contentAccessPolicy.assertCanAccessMediaId(userId, mediaId);
         return createSignedToken(userId, mediaId);
     }
 

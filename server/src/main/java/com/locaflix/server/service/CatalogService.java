@@ -5,6 +5,7 @@ import com.locaflix.server.domain.MediaItem;
 import com.locaflix.server.domain.MediaType;
 import com.locaflix.server.domain.PlaybackProgress;
 import com.locaflix.server.domain.Series;
+import com.locaflix.server.domain.User;
 import com.locaflix.server.dto.CatalogRowDto;
 import com.locaflix.server.dto.CatalogRowDtoBuilder;
 import com.locaflix.server.dto.CatalogSectionsResponse;
@@ -26,6 +27,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +41,7 @@ public class CatalogService {
     private final PlaybackProgressRepository playbackProgressRepository;
     private final StreamingDecisionService streamingDecisionService;
     private final CatalogMapper catalogMapper;
+    private final ContentAccessPolicy contentAccessPolicy;
 
     @Transactional(readOnly = true)
     public CatalogSectionsResponse getCatalogSections(
@@ -49,8 +52,12 @@ public class CatalogService {
             final boolean isLan) {
         final String normalizedSearch = normalizeFilter(search);
         final String normalizedGenre = normalizeFilter(genre);
+        final User requestingUser = contentAccessPolicy.findUser(userId).orElse(null);
 
-        final List<MediaItem> matchingItems = mediaItemRepository.searchWithDetails(normalizedSearch, normalizedGenre);
+        final List<MediaItem> matchingItems = mediaItemRepository.searchWithDetails(normalizedSearch, normalizedGenre)
+                .stream()
+                .filter(item -> contentAccessPolicy.canAccess(requestingUser, item))
+                .toList();
         final Map<Long, PlaybackProgress> progressByMediaId = loadProgressMap(userId, matchingItems);
 
         final List<MediaItemDto> allDtos = matchingItems.stream()
@@ -58,7 +65,7 @@ public class CatalogService {
                 .toList();
 
         final MediaItemDto featuredHero = resolveFeaturedHero(matchingItems, progressByMediaId, allDtos, platform, isLan);
-        final List<MediaItemDto> continueWatching = resolveContinueWatching(userId, platform, isLan);
+        final List<MediaItemDto> continueWatching = resolveContinueWatching(userId, requestingUser, platform, isLan);
         final List<CatalogRowDto> rows = buildCatalogRows(allDtos);
 
         return CatalogSectionsResponseBuilder.builder()
@@ -76,6 +83,7 @@ public class CatalogService {
             final boolean isLan) {
         final MediaItem item = mediaItemRepository.findDetailedById(mediaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Media item not found: " + mediaId));
+        contentAccessPolicy.assertCanAccess(userId, item);
         final PlaybackProgress progress = userId != null
                 ? playbackProgressRepository.findByUserIdAndMediaItemId(userId, mediaId).orElse(null)
                 : null;
@@ -90,7 +98,15 @@ public class CatalogService {
             final boolean isLan) {
         final Series series = seriesRepository.findDetailedById(seriesId)
                 .orElseThrow(() -> new ResourceNotFoundException("Series not found: " + seriesId));
-        final List<MediaItem> episodes = mediaItemRepository.findEpisodesBySeriesId(seriesId);
+        final User requestingUser = contentAccessPolicy.findUser(userId).orElse(null);
+        final List<MediaItem> allEpisodes = mediaItemRepository.findEpisodesBySeriesId(seriesId);
+        final List<MediaItem> episodes = allEpisodes.stream()
+                .filter(ep -> contentAccessPolicy.canAccess(requestingUser, ep))
+                .toList();
+        if (requestingUser != null && !requestingUser.isAdmin() && !allEpisodes.isEmpty() && episodes.isEmpty()) {
+            throw new AccessDeniedException(
+                    "Your account does not have permission to access this TV series.");
+        }
         final Map<Long, PlaybackProgress> progressByMediaId = loadProgressMap(userId, episodes);
 
         final Map<Long, List<MediaItemDto>> episodesBySeasonId = episodes.stream()
@@ -163,12 +179,14 @@ public class CatalogService {
 
     private List<MediaItemDto> resolveContinueWatching(
             final Long userId,
+            final User requestingUser,
             final ClientPlatform platform,
             final boolean isLan) {
         if (userId == null) {
             return List.of();
         }
         return playbackProgressRepository.findContinueWatchingByUserId(userId).stream()
+                .filter(progress -> contentAccessPolicy.canAccess(requestingUser, progress.getMediaItem()))
                 .map(progress -> toDto(progress.getMediaItem(), progress, platform, isLan))
                 .toList();
     }

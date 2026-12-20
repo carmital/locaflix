@@ -648,7 +648,7 @@ flowchart LR
 - **Commit**: `[LFX-042] feat(server): add shareable signup invite links and invited user onboarding`
 
 #### `LFX-043` — Implement User Role Management & Content-Access RBAC (Movies, TV Shows, Kids & Admin)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-041`, `LFX-042`
 - **Deliverables**:
   - Implement `ContentAccessPolicy` enforcing per-user content permissions (`MOVIES`, `TV_SHOWS`, `KIDS` with kid-safe rating ceiling such as `G` / `PG` / `TV-Y` / `TV-G` / `TV-PG`) across `CatalogService` (`/library/sections`, `/media/{id}`, `/series/{id}`), `StreamTokenService`, `MediaStreamController`, `HlsController`, and `PlaybackService` (`403 Forbidden` on unauthorized direct media/stream access).

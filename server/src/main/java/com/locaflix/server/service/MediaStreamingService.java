@@ -24,6 +24,7 @@ public class MediaStreamingService {
 
     private final MediaItemRepository mediaItemRepository;
     private final ByteRangeService byteRangeService;
+    private final ContentAccessPolicy contentAccessPolicy;
 
     public DirectPlayResource prepareDirectPlayStream(final Long mediaId, final String rangeHeader) {
         final MediaLocation location = loadMediaLocation(mediaId);
@@ -52,6 +53,7 @@ public class MediaStreamingService {
     protected MediaLocation loadMediaLocation(final Long mediaId) {
         final MediaItem item = mediaItemRepository.findById(mediaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Media item not found: " + mediaId));
+        contentAccessPolicy.assertCurrentUserCanAccess(item);
         return new MediaLocation(Path.of(item.getFilePath()).toAbsolutePath().normalize(), item.getContainerFormat());
     }
 

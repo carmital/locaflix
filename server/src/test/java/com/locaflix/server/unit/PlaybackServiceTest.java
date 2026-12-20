@@ -21,6 +21,7 @@ import com.locaflix.server.repository.MediaItemRepository;
 import com.locaflix.server.repository.PlaybackProgressRepository;
 import com.locaflix.server.repository.UserRepository;
 import com.locaflix.server.service.CatalogService;
+import com.locaflix.server.service.ContentAccessPolicy;
 import com.locaflix.server.service.PlaybackService;
 import java.time.Clock;
 import java.time.Instant;
@@ -52,11 +53,13 @@ class PlaybackServiceTest {
 
     @BeforeEach
     void setUp() {
+        final ContentAccessPolicy policy = new ContentAccessPolicy(userRepository, mediaItemRepository);
         playbackService = new PlaybackService(
                 playbackProgressRepository,
                 mediaItemRepository,
                 userRepository,
                 catalogService,
+                policy,
                 Clock.fixed(FIXED_TIME, ZoneOffset.UTC));
     }
 

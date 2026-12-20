@@ -34,6 +34,7 @@ public class HlsStreamingService {
     private final StreamingDecisionService streamingDecisionService;
     private final VodPlaylistGenerator playlistGenerator;
     private final TranscodingService transcodingService;
+    private final ContentAccessPolicy contentAccessPolicy;
 
     public String buildMasterPlaylist(
             final Long mediaId,
@@ -117,8 +118,10 @@ public class HlsStreamingService {
     }
 
     private MediaItem loadMediaItem(final Long mediaId) {
-        return mediaItemRepository.findById(mediaId)
+        final MediaItem item = mediaItemRepository.findById(mediaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Media item not found: " + mediaId));
+        contentAccessPolicy.assertCurrentUserCanAccess(item);
+        return item;
     }
 
     private ResolvedHlsProfile resolveProfile(

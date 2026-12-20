@@ -34,6 +34,7 @@ public class PlaybackService {
     private final MediaItemRepository mediaItemRepository;
     private final UserRepository userRepository;
     private final CatalogService catalogService;
+    private final ContentAccessPolicy contentAccessPolicy;
     private final Clock clock;
 
     @Transactional
@@ -53,6 +54,7 @@ public class PlaybackService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
         final MediaItem mediaItem = mediaItemRepository.findDetailedById(request.mediaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Media item not found: " + request.mediaId()));
+        contentAccessPolicy.assertCanAccess(user, mediaItem);
         if (mediaItem.getDurationSeconds() <= 0.0) {
             mediaItem.setDurationSeconds(request.durationSeconds());
             mediaItemRepository.save(mediaItem);
