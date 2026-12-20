@@ -70,7 +70,7 @@ flowchart LR
 | **LFX-014** | `[x]` | Phase 2 | `server` | Implement dual-origin CORS, Private Network Access (`PNA`) filter & JmDNS broadcaster |
 | **LFX-015** | `[x]` | Phase 2 | `server` | Implement TV 10-foot QR / 6-digit PIN `DevicePairingService` & endpoints |
 | **LFX-016** | `[x]` | Phase 3 | `server` | Build `TranscodingService` supervisor (`-c:v copy` fMP4 Remux, GPU HLS & `-ss` seek) |
-| **LFX-017** | `[ ]` | Phase 3 | `server` | Build `HlsController` serving virtual VOD `.m3u8`, `init.mp4`, and `.ts`/`.m4s` segments |
+| **LFX-017** | `[x]` | Phase 3 | `server` | Build `HlsController` serving virtual VOD `.m3u8`, `init.mp4`, and `.ts`/`.m4s` segments |
 | **LFX-018** | `[ ]` | Phase 3 | `server` | Implement `SubtitleService` & `SubtitleController` (SRT & embedded MKV -> WebVTT) |
 | **LFX-019** | `[ ]` | Phase 3 | `server` | Implement `ArtworkService` & `StoryboardService` (posters, backdrops & VTT scrub sprites) |
 | **LFX-020** | `[ ]` | Phase 4 | `core-sdk` | Scaffold `packages/core-sdk` with TypeScript DTOs & 5-platform capability profiles |
@@ -302,7 +302,7 @@ flowchart LR
 - **Commit**: `[LFX-016] feat(server): implement StructuredTaskScope TranscodingService for fMP4 remux and HLS`
 
 #### `LFX-017` — Build `HlsController` for Master Playlists, Init Fragments & Media Segments
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-016`, `LFX-013`
 - **Deliverables**:
   - Implement `HlsController` (`GET /api/v1/media/{id}/hls/master.m3u8`, `GET /api/v1/media/{id}/hls/{quality}/index.m3u8`, `GET /api/v1/media/{id}/hls/{quality}/init.mp4`, `GET /api/v1/media/{id}/hls/{quality}/{segment}`) appending `streamToken` to playlist URIs so native Apple `AVPlayer` and `Hls.js` fetch segments seamlessly.
