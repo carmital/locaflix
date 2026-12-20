@@ -9,6 +9,7 @@ import type {
   AdminServerConfigDto,
   AdminServerConfigUpdateRequest,
   AdminSystemInfoDto,
+  AdminUserDto,
   AuthTokenResponse,
   CatalogSectionsResponse,
   ClientPlatform,
@@ -35,6 +36,7 @@ import type {
   SsoCallbackRequest,
   SsoProviderDto,
   StreamTokenResponse,
+  UpdateUserAccessRequest,
   UserProfileDto,
 } from '../types/api.js';
 import { normalizeBaseUrl } from './connectionManager.js';
@@ -325,6 +327,46 @@ export class LocaflixApiClient {
     return this.request<void>({
       method: 'DELETE',
       path: `${API_V1_PREFIX}/admin/invites/${inviteId}`,
+      responseType: 'void',
+    });
+  }
+
+  public listAdminUsers(): Promise<AdminUserDto[]> {
+    return this.request<AdminUserDto[]>({
+      method: 'GET',
+      path: `${API_V1_PREFIX}/admin/users`,
+    });
+  }
+
+  public updateAdminUserAccess(
+    userId: number,
+    payload: UpdateUserAccessRequest,
+  ): Promise<AdminUserDto> {
+    return this.request<AdminUserDto>({
+      method: 'PUT',
+      path: `${API_V1_PREFIX}/admin/users/${userId}/access`,
+      body: payload,
+    });
+  }
+
+  public suspendAdminUser(userId: number): Promise<AdminUserDto> {
+    return this.request<AdminUserDto>({
+      method: 'POST',
+      path: `${API_V1_PREFIX}/admin/users/${userId}/suspend`,
+    });
+  }
+
+  public activateAdminUser(userId: number): Promise<AdminUserDto> {
+    return this.request<AdminUserDto>({
+      method: 'POST',
+      path: `${API_V1_PREFIX}/admin/users/${userId}/activate`,
+    });
+  }
+
+  public deleteAdminUser(userId: number): Promise<void> {
+    return this.request<void>({
+      method: 'DELETE',
+      path: `${API_V1_PREFIX}/admin/users/${userId}`,
       responseType: 'void',
     });
   }

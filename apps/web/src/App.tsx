@@ -157,6 +157,14 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
             if (category === 'series') {
               return item.mediaType === 'EPISODE';
             }
+            if (category === 'kids') {
+              const kidRatings = new Set(['G', 'PG', 'U', 'TV-Y', 'TV-Y7', 'TV-G', 'TV-PG']);
+              const rating = item.ageRating?.toUpperCase() ?? '';
+              if (rating && kidRatings.has(rating)) {
+                return true;
+              }
+              return item.genres.some((g) => /kids|family|animation|children/i.test(g));
+            }
             return true;
           };
 
@@ -190,12 +198,18 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
                 >
                   <div>
                     <h1 className="text-3xl font-extrabold tracking-tight text-white">
-                      {category === 'movies' ? 'Movies' : 'TV Shows'}
+                      {category === 'movies'
+                        ? 'Movies'
+                        : category === 'series'
+                          ? 'TV Shows'
+                          : 'Kids & Family'}
                     </h1>
                     <p className="mt-1 text-sm text-slate-400">
                       {category === 'movies'
                         ? `${uniqueCategoryCount} ${uniqueCategoryCount === 1 ? 'movie' : 'movies'} in your library`
-                        : `${uniqueCategoryCount} ${uniqueCategoryCount === 1 ? 'episode' : 'episodes'} in your library`}
+                        : category === 'series'
+                          ? `${uniqueCategoryCount} ${uniqueCategoryCount === 1 ? 'episode' : 'episodes'} in your library`
+                          : `${uniqueCategoryCount} kid-friendly ${uniqueCategoryCount === 1 ? 'title' : 'titles'} in your library`}
                     </p>
                   </div>
                 </section>

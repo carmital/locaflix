@@ -3,7 +3,7 @@ import { useAuthStore, useConnectionStore } from '@locaflix/core-sdk';
 import { Film, Globe, LogOut, RefreshCw, Search, Settings, ShieldCheck, Tv, X, Zap } from 'lucide-react';
 import { cn } from '../lib/cn.js';
 
-export type LibraryCategory = 'all' | 'movies' | 'series';
+export type LibraryCategory = 'all' | 'movies' | 'series' | 'kids';
 
 export interface NavbarProps {
   activeCategory: LibraryCategory;
@@ -54,11 +54,27 @@ export function Navbar({
     };
   }, [draftSearch, searchQuery, onSearchChange]);
 
-  const categories: ReadonlyArray<{ id: LibraryCategory; label: string }> = [
+  const isAdmin = user?.role === 'ADMIN';
+  const scopes = user?.allowedContentScopes;
+  const hasScope = (scope: 'MOVIES' | 'TV_SHOWS' | 'KIDS'): boolean => {
+    if (isAdmin || !scopes || scopes.length === 0) {
+      return true;
+    }
+    return scopes.includes(scope);
+  };
+
+  const categories: Array<{ id: LibraryCategory; label: string }> = [
     { id: 'all', label: 'Home' },
-    { id: 'movies', label: 'Movies' },
-    { id: 'series', label: 'TV Shows' },
   ];
+  if (hasScope('MOVIES')) {
+    categories.push({ id: 'movies', label: 'Movies' });
+  }
+  if (hasScope('TV_SHOWS')) {
+    categories.push({ id: 'series', label: 'TV Shows' });
+  }
+  if (hasScope('KIDS')) {
+    categories.push({ id: 'kids', label: 'Kids' });
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0a0f]/85 backdrop-blur-xl">

@@ -3,30 +3,14 @@ databaseChangeLog:
       id: 003-user-management-sso-users-columns
       author: locaflix
       changes:
-        - addColumn:
-            tableName: users
-            columns:
-              - column:
-                  name: email
-                  type: VARCHAR(255)
-              - column:
-                  name: status
-                  type: VARCHAR(32)
-                  defaultValue: ACTIVE
-                  constraints:
-                    nullable: false
-              - column:
-                  name: allowed_content_scopes
-                  type: VARCHAR(255)
-                  defaultValue: MOVIES,TV_SHOWS,KIDS
-                  constraints:
-                    nullable: false
-              - column:
-                  name: max_age_rating
-                  type: VARCHAR(32)
-                  defaultValue: ALL
-                  constraints:
-                    nullable: false
+        - sql:
+            sql: ALTER TABLE users ADD COLUMN email VARCHAR(255)
+        - sql:
+            sql: ALTER TABLE users ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'ACTIVE'
+        - sql:
+            sql: ALTER TABLE users ADD COLUMN allowed_content_scopes VARCHAR(255) NOT NULL DEFAULT 'MOVIES,TV_SHOWS,KIDS'
+        - sql:
+            sql: ALTER TABLE users ADD COLUMN max_age_rating VARCHAR(32) NOT NULL DEFAULT 'ALL'
 
   - changeSet:
       id: 003-user-management-sso-user-identities

@@ -24,7 +24,9 @@ import {
   ShieldAlert,
   ShieldCheck,
   Trash2,
+  Users,
 } from 'lucide-react';
+import { AdminUsersAndInvitesPanel } from './AdminUsersAndInvitesPanel.js';
 
 export interface AdminConfigPortalProps {
   apiClient: LocaflixApiClient;
@@ -117,6 +119,7 @@ export function AdminConfigPortal({ apiClient }: AdminConfigPortalProps): ReactE
   const updateMutation = useUpdateAdminConfig(apiClient);
   const resetMutation = useResetAdminConfig(apiClient);
   const clearCacheMutation = useClearAdminCache(apiClient);
+  const [portalSection, setPortalSection] = useState<'config' | 'users'>('config');
 
   const [form, setForm] = useState<AdminFormState | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -260,6 +263,45 @@ export function AdminConfigPortal({ apiClient }: AdminConfigPortalProps): ReactE
           </span>
         )}
       </div>
+
+      {/* Portal Sub-Navigation: Server Settings vs Users & Invites */}
+      <div className="flex gap-2 border-b border-white/10 pb-3" role="tablist" aria-label="Admin Portal Sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={portalSection === 'config'}
+          data-testid="admin-tab-server-settings"
+          onClick={() => setPortalSection('config')}
+          className={
+            portalSection === 'config'
+              ? 'inline-flex items-center gap-2 rounded-lg bg-white/15 px-3.5 py-2 text-xs font-semibold text-white'
+              : 'inline-flex items-center gap-2 rounded-lg bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-400 hover:text-white'
+          }
+        >
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          Server Settings &amp; Telemetry
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={portalSection === 'users'}
+          data-testid="admin-tab-users-invites"
+          onClick={() => setPortalSection('users')}
+          className={
+            portalSection === 'users'
+              ? 'inline-flex items-center gap-2 rounded-lg bg-white/15 px-3.5 py-2 text-xs font-semibold text-white'
+              : 'inline-flex items-center gap-2 rounded-lg bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-400 hover:text-white'
+          }
+        >
+          <Users className="h-3.5 w-3.5" aria-hidden="true" />
+          Users &amp; Invite Links
+        </button>
+      </div>
+
+      {portalSection === 'users' ? (
+        <AdminUsersAndInvitesPanel apiClient={apiClient} />
+      ) : (
+        <div className="space-y-6">
 
       {/* System Telemetry & Maintenance */}
       {sysInfo && (
@@ -714,6 +756,8 @@ export function AdminConfigPortal({ apiClient }: AdminConfigPortalProps): ReactE
           </button>
         </div>
       </form>
+        </div>
+      )}
     </div>
   );
 }

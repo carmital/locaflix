@@ -90,6 +90,25 @@ export interface SignupWithInviteRequest {
   ssoIdToken?: string;
 }
 
+export interface AdminUserDto {
+  id: number;
+  username: string;
+  displayName: string;
+  email: string | null;
+  role: 'ADMIN' | 'MEMBER' | 'KID' | 'USER';
+  status: 'ACTIVE' | 'SUSPENDED';
+  allowedContentScopes: ContentScope[];
+  maxAgeRating: string;
+  linkedIdentities: LinkedIdentityDto[];
+  createdAt: string;
+}
+
+export interface UpdateUserAccessRequest {
+  role: 'ADMIN' | 'MEMBER' | 'KID';
+  allowedContentScopes: ContentScope[];
+  maxAgeRating?: string;
+}
+
 export interface LoginRequest {
   username: string;
   password: string;

@@ -660,7 +660,7 @@ flowchart LR
 - **Commit**: `[LFX-043] feat(server): enforce per-user Movies, TV Shows, Kids, and Admin RBAC across catalog and streams`
 
 #### `LFX-044` — Build Admin User Management & Invite Portal UI & RBAC E2E Suite
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `web`, `core-sdk`, `e2e` | **Depends On**: `LFX-032`, `LFX-042`, `LFX-043`
 - **Deliverables**:
   - Add **Users & Invites** panel inside the Admin-only Server Configuration Portal (`apps/web`):
