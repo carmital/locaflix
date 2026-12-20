@@ -182,7 +182,35 @@ export function VideoPlayerModal({
     return resolvePlaybackUrl(apiClient, item, selectedQuality, streamToken);
   }, [apiClient, item, selectedQuality, streamToken]);
 
-  // Attach Direct Play <video src> or Hls.js instance and clean up deterministically
+  const setMuted = useCallback(
+    (muted: boolean): void => {
+      if (usePlayerStore.getState().isMuted !== muted) {
+        toggleMute();
+      }
+    },
+    [toggleMute],
+  );
+
+  const attemptAutoplay = useCallback(
+    (video: HTMLVideoElement): void => {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err: unknown) => {
+          // If browser autoplay policy blocks unmuted playback, fall back to muted autoplay
+          if (err instanceof DOMException && err.name === 'NotAllowedError' && !video.muted) {
+            video.muted = true;
+            setMuted(true);
+            void video.play().catch(() => {
+              // Ignore secondary playback blocks
+            });
+          }
+        });
+      }
+    },
+    [setMuted],
+  );
+
+  // Attach Direct Play <video src> or Hls.js instance, auto-play, and clean up deterministically
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !resolvedSource) {
@@ -190,6 +218,7 @@ export function VideoPlayerModal({
     }
 
     setError(null);
+    initialSeekDoneRef.current = false;
     if (hlsRef.current) {
       hlsRef.current.destroy();
       hlsRef.current = null;
@@ -198,6 +227,7 @@ export function VideoPlayerModal({
     if (resolvedSource.engine === 'direct') {
       video.src = resolvedSource.url;
       video.load();
+      attemptAutoplay(video);
     } else if (Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: true,
@@ -206,6 +236,9 @@ export function VideoPlayerModal({
       hlsRef.current = hls;
       hls.loadSource(resolvedSource.url);
       hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        attemptAutoplay(video);
+      });
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (data.fatal) {
           setError(`Playback error (${data.details})`);
@@ -214,6 +247,7 @@ export function VideoPlayerModal({
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
       video.src = resolvedSource.url;
       video.load();
+      attemptAutoplay(video);
     } else {
       setError('HLS playback is not supported in this browser.');
     }
@@ -224,7 +258,7 @@ export function VideoPlayerModal({
         hlsRef.current = null;
       }
     };
-  }, [resolvedSource, setError]);
+  }, [attemptAutoplay, resolvedSource, setError]);
 
   const togglePlayPause = useCallback((): void => {
     const video = videoRef.current;
@@ -468,6 +502,7 @@ export function VideoPlayerModal({
         <video
           ref={videoRef}
           data-testid="locaflix-video-element"
+          autoPlay
           playsInline
           crossOrigin="anonymous"
           onClick={togglePlayPause}
@@ -481,6 +516,9 @@ export function VideoPlayerModal({
               video.currentTime = clamped;
             }
             setProgress(lastKnownPositionRef.current, video.duration || item.durationSeconds);
+            if (video.paused) {
+              attemptAutoplay(video);
+            }
           }}
           onPlay={() => setPlaying(true)}
           onPause={() => {

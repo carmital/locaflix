@@ -13,7 +13,10 @@ const { hlsLoadSourceMock, hlsAttachMediaMock, hlsDestroyMock, hlsOnMock } = vi.
 
 vi.mock('hls.js', () => {
   class MockHls {
-    public static Events = { ERROR: 'hlsError' };
+    public static Events = {
+      ERROR: 'hlsError',
+      MANIFEST_PARSED: 'hlsManifestParsed',
+    };
     public static isSupported(): boolean {
       return true;
     }
@@ -108,13 +111,14 @@ describe('VideoPlayerModal', () => {
       </QueryClientProvider>,
     );
 
-    // Assert Direct Play src uses streamToken (never JWT)
+    // Assert Direct Play src uses streamToken (never JWT) and autoplays automatically
     const video = screen.getByTestId('locaflix-video-element') as HTMLVideoElement;
     await waitFor(() => {
       expect(video.src).toContain('/api/v1/media/12/stream?streamToken=scoped-tok-12');
     });
     expect(video.src).not.toContain('secret-user-jwt');
     expect(hlsLoadSourceMock).not.toHaveBeenCalled();
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
 
     // Act: Keyboard shortcuts (L = +10s, M = mute, Escape = close & flush)
     fireEvent.keyDown(window, { key: 'l' });
@@ -167,12 +171,18 @@ describe('VideoPlayerModal', () => {
       </QueryClientProvider>,
     );
 
-    // Assert Hls.js loads master playlist with streamToken
+    // Assert Hls.js loads master playlist with streamToken and binds MANIFEST_PARSED autoplay
     await waitFor(() => {
       expect(hlsLoadSourceMock).toHaveBeenCalledWith(
         'http://localhost:8080/api/v1/media/13/hls/master.m3u8?mode=transcode&streamToken=scoped-tok-13',
       );
     });
+    const manifestParsedCall = hlsOnMock.mock.calls.find(
+      ([eventName]) => eventName === 'hlsManifestParsed',
+    );
+    expect(manifestParsedCall).toBeDefined();
+    (manifestParsedCall?.[1] as (() => void) | undefined)?.();
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
 
     // Act: open quality selector and pick 720p
     fireEvent.click(screen.getByRole('button', { name: /quality settings/i }));
