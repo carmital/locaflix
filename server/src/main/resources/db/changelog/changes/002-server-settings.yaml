@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-server-settings
+      author: locaflix
+      changes:
+        - createTable:
+            tableName: server_settings
+            columns:
+              - column:
+                  name: setting_key
+                  type: VARCHAR(128)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: setting_value
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_by
+                  type: VARCHAR(100)
+              - column:
+                  name: updated_at
+                  type: ${timestamp.type}
+                  constraints:
+                    nullable: false

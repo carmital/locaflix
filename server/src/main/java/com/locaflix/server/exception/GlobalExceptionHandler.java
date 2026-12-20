@@ -12,6 +12,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -113,6 +114,19 @@ public class GlobalExceptionHandler {
                 "Transcoding Unavailable",
                 ex.getMessage(),
                 "transcode-error",
+                request);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(
+            final AccessDeniedException ex,
+            final HttpServletRequest request) {
+        log.debug("Access denied at path={}: {}", request.getRequestURI(), ex.getMessage());
+        return buildProblemDetail(
+                HttpStatus.FORBIDDEN,
+                "Forbidden",
+                "Administrator privileges are required to access this resource.",
+                "forbidden",
                 request);
     }
 

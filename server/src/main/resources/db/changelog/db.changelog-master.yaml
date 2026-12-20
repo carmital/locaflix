@@ -17,3 +17,5 @@ databaseChangeLog:
       dbms: postgresql,h2,mysql,mariadb
   - include:
       file: db/changelog/changes/001-initial-schema.yaml
+  - include:
+      file: db/changelog/changes/002-server-settings.yaml

@@ -86,7 +86,7 @@ flowchart LR
 | **LFX-028** | `[x]` | Phase 5 | `web` | Build `StoryboardScrubber` hover preview thumbnails & dynamic WebVTT subtitle switcher |
 | **LFX-029** | `[x]` | Phase 5 | `e2e` | Build Playwright full-stack E2E suite for Web + Server (`e2e/web`) |
 | **LFX-030** | `[x]` | Phase 6 | `web`, `core-sdk` | Build Client Settings Center (endpoints, quality, subtitles) & About Page (versions, credits, copyright) |
-| **LFX-031** | `[ ]` | Phase 6 | `server` | Implement Admin-only (`ROLE_ADMIN`) Server Configuration API, persisted settings & system telemetry |
+| **LFX-031** | `[x]` | Phase 6 | `server` | Implement Admin-only (`ROLE_ADMIN`) Server Configuration API, persisted settings & system telemetry |
 | **LFX-032** | `[ ]` | Phase 6 | `web`, `e2e` | Build Admin-only Server Configuration Portal UI & RBAC Playwright E2E suite |
 | **LFX-033** | `[ ]` | Phase 7 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
 | **LFX-034** | `[ ]` | Phase 7 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
@@ -475,7 +475,7 @@ flowchart LR
 - **Commit**: `[LFX-030] feat(web): add client Settings Center and About page with app/server versions and credits`
 
 #### `LFX-031` — Implement Admin-Only (`ROLE_ADMIN`) Server Configuration API & System Telemetry
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-012`, `LFX-016`
 - **Deliverables**:
   - Add Liquibase migration & JPA entity/repository (`server_settings`) persisting runtime-editable server configurations (media library paths, auto-watch enabled, scan batch size, FFmpeg/FFprobe paths, hardware acceleration mode, transcode bitrate ladder & idle reaper timeout, Direct Play chunk size, mDNS toggle, allowed LAN/WAN CORS origins, login rate-limit threshold).
