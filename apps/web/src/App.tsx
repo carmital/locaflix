@@ -6,8 +6,11 @@ import {
   useConnectionStore,
   useTriggerLibraryScan,
   type LocaflixApiClient,
+  type MediaItem,
 } from '@locaflix/core-sdk';
+import { HeroBanner } from './components/HeroBanner.js';
 import { LoginView } from './components/LoginView.js';
+import { MediaCarousel } from './components/MediaCarousel.js';
 import { Navbar, type LibraryCategory } from './components/Navbar.js';
 import { getDefaultServerEndpoints, webApiClient } from './lib/apiClient.js';
 import { webStorageAdapter } from './lib/webStorage.js';
@@ -30,6 +33,8 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
   const [category, setCategory] = useState<LibraryCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [pairTvOpen, setPairTvOpen] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
+  const [playingMedia, setPlayingMedia] = useState<MediaItem | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -82,16 +87,85 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
         }}
       />
 
-      <main className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[1600px] space-y-10 px-4 py-8 sm:px-6 lg:px-8">
         {catalogQuery.isLoading && (
-          <p className="text-sm text-slate-400">Loading your media library…</p>
+          <div className="rounded-2xl border border-white/10 bg-[#12121c] p-12 text-center text-sm text-slate-400">
+            Loading your media library…
+          </div>
         )}
+
+        {catalogQuery.isError && (
+          <div role="alert" className="rounded-xl border border-red-500/40 bg-red-950/40 p-4 text-sm text-red-200">
+            Failed to load media catalog. Check your server connection.
+          </div>
+        )}
+
         {catalogQuery.isSuccess && (
-          <p className="text-sm text-slate-300">
-            Library ready ({catalogQuery.data.rows.length} rows)
-            {pairTvOpen ? ' — TV Pairing Open' : ''}
-          </p>
+          <>
+            {catalogQuery.data.featuredHero && searchQuery.trim().length === 0 && (
+              <HeroBanner
+                item={catalogQuery.data.featuredHero}
+                onPlay={setPlayingMedia}
+                onMoreInfo={setSelectedMedia}
+              />
+            )}
+
+            {catalogQuery.data.continueWatching.length > 0 && searchQuery.trim().length === 0 && (
+              <MediaCarousel
+                id="continue-watching"
+                title="Continue Watching"
+                items={catalogQuery.data.continueWatching}
+                showProgress
+                onSelectItem={setSelectedMedia}
+                onPlayItem={setPlayingMedia}
+              />
+            )}
+
+            {catalogQuery.data.rows
+              .filter((row) => {
+                if (category === 'movies') {
+                  return row.items.some((item) => item.mediaType === 'MOVIE');
+                }
+                if (category === 'series') {
+                  return row.items.some((item) => item.mediaType === 'EPISODE');
+                }
+                return true;
+              })
+              .map((row) => {
+                const filteredItems =
+                  category === 'movies'
+                    ? row.items.filter((item) => item.mediaType === 'MOVIE')
+                    : category === 'series'
+                      ? row.items.filter((item) => item.mediaType === 'EPISODE')
+                      : row.items;
+                return (
+                  <MediaCarousel
+                    key={row.id}
+                    id={row.id}
+                    title={row.title}
+                    items={filteredItems}
+                    onSelectItem={setSelectedMedia}
+                    onPlayItem={setPlayingMedia}
+                  />
+                );
+              })}
+
+            {catalogQuery.data.rows.length === 0 && (
+              <div className="rounded-2xl border border-white/10 bg-[#12121c] p-12 text-center">
+                <p className="text-base font-semibold text-white">No media found</p>
+                <p className="mt-1 text-sm text-slate-400">
+                  {searchQuery.trim().length > 0
+                    ? `No results matched "${searchQuery}".`
+                    : 'Add videos to your library folders and trigger a scan.'}
+                </p>
+              </div>
+            )}
+          </>
         )}
+
+        {selectedMedia && <span className="sr-only">{selectedMedia.title}</span>}
+        {playingMedia && <span className="sr-only">{playingMedia.title}</span>}
+        {pairTvOpen && <span className="sr-only">Pair TV</span>}
       </main>
     </div>
   );

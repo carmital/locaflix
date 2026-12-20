@@ -78,7 +78,7 @@ flowchart LR
 | **LFX-022** | `[x]` | Phase 4 | `core-sdk` | Implement shared Zustand stores & TanStack Query hooks (Catalog, Heartbeat, TV Pairing) |
 | **LFX-023** | `[x]` | Phase 4 | `core-sdk` | Implement WebVTT `#xywh` storyboard parser & timecode/badge formatters |
 | **LFX-024** | `[x]` | Phase 5 | `web` | Scaffold `apps/web` (React 19, Vite, Tailwind dark theme), `LoginView` & `Navbar` |
-| **LFX-025** | `[ ]` | Phase 5 | `web` | Build `HeroBanner`, horizontal `MediaCarousel` rows & hover-zoom `MediaCard` |
+| **LFX-025** | `[x]` | Phase 5 | `web` | Build `HeroBanner`, horizontal `MediaCarousel` rows & hover-zoom `MediaCard` |
 | **LFX-026** | `[ ]` | Phase 5 | `web` | Build `MediaDetailModal` (stream specs, episodes) & `PairTvModal` (6-digit TV approval) |
 | **LFX-027** | `[ ]` | Phase 5 | `web` | Build `VideoPlayerModal` (`<video>` Direct Play + `Hls.js`, keyboard shortcuts, quality) |
 | **LFX-028** | `[ ]` | Phase 5 | `web` | Build `StoryboardScrubber` hover preview thumbnails & dynamic WebVTT subtitle switcher |
@@ -397,7 +397,7 @@ flowchart LR
 - **Commit**: `[LFX-024] feat(web): scaffold React 19 web client, dark theme, LoginView, and Navbar`
 
 #### `LFX-025` — Build `HeroBanner`, Horizontal `MediaCarousel` Rows & Hover-Zoom `MediaCard`
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `web` | **Depends On**: `LFX-024`, `LFX-023`
 - **Deliverables**:
   - Build `HeroBanner.tsx` (cinematic backdrop vignette, resolution/HDR/audio badges, overview, Play/Resume from `XX:XX`, and More Info button).
