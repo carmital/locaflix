@@ -1,0 +1,14 @@
+{
+  "name": "LocaflixTV",
+  "displayName": "Locaflix TV",
+  "tvos": {
+    "bundleIdentifier": "com.locaflix.tv",
+    "NSLocalNetworkUsageDescription": "Locaflix TV discovers your local Locaflix server via Bonjour (mDNS) for 4K HDR streaming.",
+    "NSBonjourServices": ["_locaflix._tcp"]
+  },
+  "androidTv": {
+    "package": "com.locaflix.tv",
+    "leanback": true,
+    "touchscreenRequired": false
+  }
+}

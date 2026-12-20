@@ -1,0 +1,16 @@
+const store = new Map<string, string>();
+const AsyncStorageMock = {
+  async getItem(key: string): Promise<string | null> {
+    return store.get(key) ?? null;
+  },
+  async setItem(key: string, value: string): Promise<void> {
+    store.set(key, value);
+  },
+  async removeItem(key: string): Promise<void> {
+    store.delete(key);
+  },
+};
+export function resetMockAsyncStorage(): void {
+  store.clear();
+}
+export default AsyncStorageMock;

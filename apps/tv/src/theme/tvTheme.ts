@@ -1,0 +1,17 @@
+export const TV_THEME = {
+  background: '#0a0a0f',
+  surface: '#12121e',
+  surfaceFocused: '#1c1c2e',
+  border: 'rgba(255, 255, 255, 0.14)',
+  focusRing: '#e50914',
+  accent: '#e50914',
+  textPrimary: '#f8fafc',
+  textSecondary: '#cbd5e1',
+  textMuted: '#94a3b8',
+  directPlay: '#10b981',
+  directStream: '#38bdf8',
+  transcode: '#f59e0b',
+  overscanPaddingPercent: '5%' as const,
+  focusScale: 1.08,
+  minReadableFontSp: 24,
+} as const;

@@ -573,7 +573,7 @@ flowchart LR
 ### Phase 8: Living-Room TV Client — Android TV & Apple TV (`apps/tv`)
 
 #### `LFX-037` — Scaffold `apps/tv` (`react-native-tvos` Android TV & Apple TV) & `TvPairingScreen`
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `tv` | **Depends On**: `LFX-022`
 - **Deliverables**:
   - Scaffold `apps/tv` using `react-native-tvos` targeting both **Android TV** (`ANDROID_TV`) and **Apple TV / tvOS** (`APPLE_TV`) with `5%` overscan-safe margins and large 10-foot typography.
