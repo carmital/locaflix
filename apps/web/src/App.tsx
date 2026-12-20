@@ -11,7 +11,9 @@ import {
 import { HeroBanner } from './components/HeroBanner.js';
 import { LoginView } from './components/LoginView.js';
 import { MediaCarousel } from './components/MediaCarousel.js';
+import { MediaDetailModal } from './components/MediaDetailModal.js';
 import { Navbar, type LibraryCategory } from './components/Navbar.js';
+import { PairTvModal } from './components/PairTvModal.js';
 import { getDefaultServerEndpoints, webApiClient } from './lib/apiClient.js';
 import { webStorageAdapter } from './lib/webStorage.js';
 
@@ -163,10 +165,27 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
           </>
         )}
 
-        {selectedMedia && <span className="sr-only">{selectedMedia.title}</span>}
         {playingMedia && <span className="sr-only">{playingMedia.title}</span>}
-        {pairTvOpen && <span className="sr-only">Pair TV</span>}
       </main>
+
+      {selectedMedia && (
+        <MediaDetailModal
+          item={selectedMedia}
+          apiClient={apiClient}
+          onClose={() => setSelectedMedia(null)}
+          onPlay={(mediaItem) => {
+            setSelectedMedia(null);
+            setPlayingMedia(mediaItem);
+          }}
+        />
+      )}
+
+      {pairTvOpen && (
+        <PairTvModal
+          apiClient={apiClient}
+          onClose={() => setPairTvOpen(false)}
+        />
+      )}
     </div>
   );
 }
