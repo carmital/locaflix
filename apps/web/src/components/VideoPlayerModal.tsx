@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import Hls from 'hls.js';
 import {
   formatStreamingModeBadge,
-  formatTimecode,
   usePlaybackHeartbeat,
   usePlayerStore,
   useStreamSession,
@@ -19,11 +18,13 @@ import {
   RotateCcw,
   RotateCw,
   Settings,
+  Subtitles,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import { cn } from '../lib/cn.js';
+import { StoryboardScrubber } from './StoryboardScrubber.js';
 
 export interface VideoPlayerModalProps {
   item: MediaItem;
@@ -98,6 +99,7 @@ export function VideoPlayerModal({
   const setQuality = usePlayerStore((s) => s.setQuality);
   const toggleMute = usePlayerStore((s) => s.toggleMute);
   const setVolume = usePlayerStore((s) => s.setVolume);
+  const setActiveSubtitleTrack = usePlayerStore((s) => s.setActiveSubtitleTrack);
   const setError = usePlayerStore((s) => s.setError);
 
   const isPlaying = usePlayerStore((s) => s.isPlaying);
@@ -107,10 +109,12 @@ export function VideoPlayerModal({
   const duration = usePlayerStore((s) => s.durationSeconds);
   const selectedQuality = usePlayerStore((s) => s.selectedQuality);
   const effectiveMode = usePlayerStore((s) => s.effectiveStreamingMode);
+  const activeSubtitleTrackIndex = usePlayerStore((s) => s.activeSubtitleTrackIndex);
   const errorMessage = usePlayerStore((s) => s.errorMessage);
 
   const [controlsVisible, setControlsVisible] = useState(true);
   const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
+  const [subtitleMenuOpen, setSubtitleMenuOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const streamSessionQuery = useStreamSession(apiClient, item.id);
@@ -348,6 +352,25 @@ export function VideoPlayerModal({
     video.volume = volume;
   }, [isMuted, volume]);
 
+  // Sync active subtitle track mode on DOM <video>.textTracks
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !video.textTracks) {
+      return;
+    }
+    for (let i = 0; i < video.textTracks.length; i++) {
+      const domTrack = video.textTracks[i];
+      const dtoTrack = item.subtitles[i];
+      if (!domTrack || !dtoTrack) {
+        continue;
+      }
+      domTrack.mode =
+        activeSubtitleTrackIndex !== null && dtoTrack.streamIndex === activeSubtitleTrackIndex
+          ? 'showing'
+          : 'disabled';
+    }
+  }, [activeSubtitleTrackIndex, item.subtitles]);
+
   const qualityOptions: readonly QualityMenuItem[] = useMemo(() => {
     const list: QualityMenuItem[] = [];
     if (item.streamingMode === 'DIRECT_PLAY') {
@@ -361,8 +384,6 @@ export function VideoPlayerModal({
     );
     return list;
   }, [item.streamingMode]);
-
-  const progressRatio = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
     <div
@@ -456,7 +477,19 @@ export function VideoPlayerModal({
             setProgress(video.currentTime, video.duration || item.durationSeconds);
           }}
           className="h-full max-h-screen w-full object-contain"
-        />
+        >
+          {streamToken &&
+            item.subtitles.map((track) => (
+              <track
+                key={`${track.id}-${track.streamIndex}`}
+                kind="subtitles"
+                srcLang={track.languageCode}
+                label={track.label}
+                src={apiClient.buildSubtitleUrl(item.id, track.streamIndex, streamToken)}
+                default={activeSubtitleTrackIndex === track.streamIndex}
+              />
+            ))}
+        </video>
       </div>
 
       {/* Bottom Controls */}
@@ -466,28 +499,15 @@ export function VideoPlayerModal({
           controlsVisible ? 'opacity-100' : 'opacity-0',
         )}
       >
-        {/* Scrub Bar */}
-        <div className="flex items-center gap-3">
-          <span className="w-14 font-mono text-xs text-slate-300">
-            {formatTimecode(currentTime)}
-          </span>
-          <input
-            type="range"
-            aria-label="Seek timeline"
-            min={0}
-            max={duration > 0 ? duration : 100}
-            step={1}
-            value={Math.min(duration > 0 ? duration : 100, currentTime)}
-            onChange={(e) => seekTo(Number(e.target.value))}
-            className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-white/25 accent-red-600"
-            style={{
-              background: `linear-gradient(to right, #e50914 ${progressRatio}%, rgba(255,255,255,0.25) ${progressRatio}%)`,
-            }}
-          />
-          <span className="w-14 text-right font-mono text-xs text-slate-400">
-            {formatTimecode(duration)}
-          </span>
-        </div>
+        {/* Storyboard Scrub Bar */}
+        <StoryboardScrubber
+          mediaId={item.id}
+          apiClient={apiClient}
+          streamToken={streamToken}
+          currentTime={currentTime}
+          duration={duration}
+          onSeek={seekTo}
+        />
 
         {/* Control Buttons */}
         <div className="flex items-center justify-between gap-4">
@@ -549,10 +569,84 @@ export function VideoPlayerModal({
           </div>
 
           <div className="relative flex items-center gap-2">
+            {/* Dynamic WebVTT Subtitle Switcher */}
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setQualityMenuOpen((prev) => !prev)}
+                onClick={() => {
+                  setSubtitleMenuOpen((prev) => !prev);
+                  setQualityMenuOpen(false);
+                }}
+                aria-label="Subtitles"
+                aria-expanded={subtitleMenuOpen}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition',
+                  activeSubtitleTrackIndex !== null
+                    ? 'border-red-500/60 bg-red-600/25 text-red-200'
+                    : 'border-white/15 bg-white/10 text-white hover:bg-white/20',
+                )}
+              >
+                <Subtitles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>CC</span>
+              </button>
+
+              {subtitleMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Select subtitle track"
+                  className="absolute bottom-11 right-0 z-30 w-52 rounded-xl border border-white/15 bg-[#12121d]/95 p-1.5 shadow-2xl backdrop-blur-xl"
+                >
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={activeSubtitleTrackIndex === null}
+                    onClick={() => {
+                      setActiveSubtitleTrack(null);
+                      setSubtitleMenuOpen(false);
+                    }}
+                    className={cn(
+                      'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition',
+                      activeSubtitleTrackIndex === null
+                        ? 'bg-red-600 text-white'
+                        : 'text-slate-200 hover:bg-white/10',
+                    )}
+                  >
+                    <span>Off</span>
+                  </button>
+                  {item.subtitles.map((track) => (
+                    <button
+                      key={`${track.id}-${track.streamIndex}`}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={activeSubtitleTrackIndex === track.streamIndex}
+                      onClick={() => {
+                        setActiveSubtitleTrack(track.streamIndex);
+                        setSubtitleMenuOpen(false);
+                      }}
+                      className={cn(
+                        'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition',
+                        activeSubtitleTrackIndex === track.streamIndex
+                          ? 'bg-red-600 text-white'
+                          : 'text-slate-200 hover:bg-white/10',
+                      )}
+                    >
+                      <span>{track.label}</span>
+                      <span className="font-mono text-[10px] uppercase opacity-75">
+                        {track.languageCode}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setQualityMenuOpen((prev) => !prev);
+                  setSubtitleMenuOpen(false);
+                }}
                 aria-label="Quality settings"
                 aria-expanded={qualityMenuOpen}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"

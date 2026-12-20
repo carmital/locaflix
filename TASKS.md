@@ -81,7 +81,7 @@ flowchart LR
 | **LFX-025** | `[x]` | Phase 5 | `web` | Build `HeroBanner`, horizontal `MediaCarousel` rows & hover-zoom `MediaCard` |
 | **LFX-026** | `[x]` | Phase 5 | `web` | Build `MediaDetailModal` (stream specs, episodes) & `PairTvModal` (6-digit TV approval) |
 | **LFX-027** | `[x]` | Phase 5 | `web` | Build `VideoPlayerModal` (`<video>` Direct Play + `Hls.js`, keyboard shortcuts, quality) |
-| **LFX-028** | `[ ]` | Phase 5 | `web` | Build `StoryboardScrubber` hover preview thumbnails & dynamic WebVTT subtitle switcher |
+| **LFX-028** | `[x]` | Phase 5 | `web` | Build `StoryboardScrubber` hover preview thumbnails & dynamic WebVTT subtitle switcher |
 | **LFX-029** | `[ ]` | Phase 5 | `e2e` | Build Playwright full-stack E2E suite for Web + Server (`e2e/web`) |
 | **LFX-030** | `[ ]` | Phase 6 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
 | **LFX-031** | `[ ]` | Phase 6 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
@@ -428,7 +428,7 @@ flowchart LR
 - **Commit**: `[LFX-027] feat(web): build VideoPlayerModal with Direct Play, Hls.js, and keyboard controls`
 
 #### `LFX-028` — Build `StoryboardScrubber` Hover Thumbnails & Dynamic WebVTT Subtitle Switcher
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `web` | **Depends On**: `LFX-027`
 - **Deliverables**:
   - Build `StoryboardScrubber.tsx` fetching `storyboard.vtt` and rendering floating sprite-cropped preview thumbnails + hover timestamp above the timeline scrub bar.
