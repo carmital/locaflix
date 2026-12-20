@@ -123,6 +123,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/health",
+                                "/api/v1/openapi.json",
                                 "/api/v1/auth/sso/providers",
                                 "/api/v1/auth/invites/*").permitAll()
                         .requestMatchers(HttpMethod.POST,

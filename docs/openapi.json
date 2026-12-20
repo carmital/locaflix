@@ -1,0 +1,477 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Locaflix Home Cinema API",
+    "version": "0.1.0",
+    "description": "Self-hosted private 4K home cinema streaming API supporting Direct Play (HTTP 206), Direct Stream (fMP4 HLS remux), adaptive HLS transcoding, Google/Microsoft/Apple OIDC SSO, shareable signup invites, per-user content RBAC (Movies, TV Shows, Kids, Admin), and 5-platform playback continuity (Web, iOS, Android, Android TV, Apple TV).",
+    "contact": {
+      "name": "Tal Carmi"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local LAN Locaflix Server"
+    },
+    {
+      "url": "https://stream.yourdomain.com",
+      "description": "Remote WAN HTTPS Tunnel (Cloudflare Tunnel / Caddy)"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Stateless HS256 JWT access token returned by /api/v1/auth/login, /api/v1/auth/sso/callback, /api/v1/auth/signup-with-invite, or /api/v1/auth/device-poll."
+      },
+      "streamTokenQuery": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "streamToken",
+        "description": "Short-lived HMAC-SHA256 media-scoped token minted by POST /api/v1/auth/stream-token for <video>, Hls.js, AVPlayer, ExoPlayer, subtitles, artwork, and storyboards."
+      }
+    },
+    "parameters": {
+      "ClientPlatformHeader": {
+        "name": "X-Locaflix-Client-Platform",
+        "in": "header",
+        "required": false,
+        "description": "Target client platform capability profile.",
+        "schema": {
+          "type": "string",
+          "enum": ["WEB", "IOS", "ANDROID", "ANDROID_TV", "APPLE_TV"],
+          "default": "WEB"
+        }
+      },
+      "NetworkModeHeader": {
+        "name": "X-Locaflix-Network-Mode",
+        "in": "header",
+        "required": false,
+        "description": "Active transport mode discovered by LAN/WAN connection manager.",
+        "schema": {
+          "type": "string",
+          "enum": ["LAN", "WAN"],
+          "default": "LAN"
+        }
+      }
+    },
+    "schemas": {
+      "ProblemDetail": {
+        "type": "object",
+        "description": "RFC 9457 Problem Details error response.",
+        "properties": {
+          "type": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" },
+          "instance": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "UserProfileDto": {
+        "type": "object",
+        "required": ["id", "username", "displayName", "role", "allowedContentScopes", "maxAgeRating"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "username": { "type": "string" },
+          "displayName": { "type": "string" },
+          "role": { "type": "string", "enum": ["ADMIN", "MEMBER", "KID", "USER"] },
+          "allowedContentScopes": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["MOVIES", "TV_SHOWS", "KIDS"] }
+          },
+          "maxAgeRating": { "type": "string" }
+        }
+      },
+      "AuthTokenResponse": {
+        "type": "object",
+        "required": ["accessToken", "refreshToken", "expiresInSeconds", "user"],
+        "properties": {
+          "accessToken": { "type": "string" },
+          "refreshToken": { "type": "string" },
+          "expiresInSeconds": { "type": "integer", "format": "int64" },
+          "user": { "$ref": "#/components/schemas/UserProfileDto" }
+        }
+      },
+      "MediaItemDto": {
+        "type": "object",
+        "required": ["id", "mediaType", "title", "streamingMode", "streamUrl"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "mediaType": { "type": "string", "enum": ["MOVIE", "EPISODE"] },
+          "title": { "type": "string" },
+          "overview": { "type": ["string", "null"] },
+          "containerFormat": { "type": "string" },
+          "videoCodec": { "type": "string" },
+          "hdrFormat": { "type": "string", "enum": ["SDR", "HDR10", "DOLBY_VISION"] },
+          "audioCodec": { "type": "string" },
+          "audioChannels": { "type": "integer" },
+          "width": { "type": "integer" },
+          "height": { "type": "integer" },
+          "resolutionBadge": { "type": "string" },
+          "durationSeconds": { "type": "number" },
+          "ageRating": { "type": ["string", "null"] },
+          "streamingMode": { "type": "string", "enum": ["DIRECT_PLAY", "DIRECT_STREAM_REMUX", "HLS_TRANSCODE"] },
+          "streamUrl": { "type": "string" },
+          "resumePositionSeconds": { "type": ["number", "null"] }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "LAN/WAN server health probe and runtime version info",
+        "security": [],
+        "responses": {
+          "200": { "description": "Server is UP with Java 25 Virtual Threads active." }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "tags": ["Documentation"],
+        "summary": "OpenAPI 3.1 contract document",
+        "security": [],
+        "responses": {
+          "200": { "description": "OpenAPI 3.1 JSON specification." }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Authenticate with username and password",
+        "security": [],
+        "responses": {
+          "200": { "description": "JWT access and refresh tokens issued." },
+          "401": { "description": "Invalid credentials or suspended account." },
+          "429": { "description": "Login rate limit exceeded." }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Refresh expired JWT access token",
+        "security": [],
+        "responses": {
+          "200": { "description": "Refreshed JWT pair." },
+          "401": { "description": "Invalid or expired refresh token." }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Retrieve authenticated user profile and assigned content scopes",
+        "responses": {
+          "200": { "description": "Current user profile." }
+        }
+      }
+    },
+    "/api/v1/auth/stream-token": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Mint short-lived media-scoped HMAC streamToken after content RBAC check",
+        "responses": {
+          "200": { "description": "Scoped stream token." },
+          "403": { "description": "User lacks content scope or age rating permission for requested media." }
+        }
+      }
+    },
+    "/api/v1/auth/sso/providers": {
+      "get": {
+        "tags": ["SSO"],
+        "summary": "List enabled OIDC SSO providers (Google, Microsoft, Apple)",
+        "security": [],
+        "responses": {
+          "200": { "description": "List of enabled providers and OAuth client IDs." }
+        }
+      }
+    },
+    "/api/v1/auth/sso/callback": {
+      "post": {
+        "tags": ["SSO"],
+        "summary": "Verify Google, Microsoft, or Apple OIDC ID token via JWKS and issue Locaflix JWT",
+        "security": [],
+        "responses": {
+          "200": { "description": "Authenticated JWT response." },
+          "401": { "description": "Invalid ID token or unlinked SSO account." }
+        }
+      }
+    },
+    "/api/v1/auth/sso/link": {
+      "post": {
+        "tags": ["SSO"],
+        "summary": "Link a Google, Microsoft, or Apple identity to the current authenticated user",
+        "responses": {
+          "200": { "description": "Identity linked." },
+          "409": { "description": "Identity already linked to another account." }
+        }
+      }
+    },
+    "/api/v1/auth/invites/{token}": {
+      "get": {
+        "tags": ["Invites"],
+        "summary": "Inspect a shareable signup invite link (role, content scopes, expiry)",
+        "security": [],
+        "parameters": [
+          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Valid invite metadata." },
+          "410": { "description": "Invite is invalid, expired, revoked, or exhausted." }
+        }
+      }
+    },
+    "/api/v1/auth/signup-with-invite": {
+      "post": {
+        "tags": ["Invites"],
+        "summary": "Register a new user via invite token (local password or Google/Microsoft/Apple SSO)",
+        "security": [],
+        "responses": {
+          "201": { "description": "Account created and signed in." },
+          "409": { "description": "Username or SSO identity already exists." },
+          "410": { "description": "Invite is expired, revoked, or exhausted." }
+        }
+      }
+    },
+    "/api/v1/auth/device-code": {
+      "post": {
+        "tags": ["TV Pairing"],
+        "summary": "Initiate Apple TV / Android TV QR + 6-digit PIN pairing session",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/ClientPlatformHeader" }],
+        "responses": { "200": { "description": "Device code, 6-digit userCode, and QR payload." } }
+      }
+    },
+    "/api/v1/auth/device-activate": {
+      "post": {
+        "tags": ["TV Pairing"],
+        "summary": "Approve a TV 6-digit pairing code from Web or Mobile",
+        "responses": {
+          "200": { "description": "TV paired successfully." },
+          "410": { "description": "Pairing code expired." }
+        }
+      }
+    },
+    "/api/v1/auth/device-poll": {
+      "post": {
+        "tags": ["TV Pairing"],
+        "summary": "Poll TV pairing approval status (202 PENDING, 200 APPROVED, 410 EXPIRED)",
+        "security": [],
+        "responses": {
+          "200": { "description": "Approved with TV JWT and LAN/WAN server URLs." },
+          "202": { "description": "Pending user approval." },
+          "410": { "description": "Pairing session expired." }
+        }
+      }
+    },
+    "/api/v1/library/sections": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Fetch personalized catalog rows, featured hero, and Continue Watching filtered by user RBAC",
+        "parameters": [
+          { "$ref": "#/components/parameters/ClientPlatformHeader" },
+          { "$ref": "#/components/parameters/NetworkModeHeader" },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "genre", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Catalog sections payload." } }
+      }
+    },
+    "/api/v1/library/scan": {
+      "post": {
+        "tags": ["Catalog"],
+        "summary": "Trigger incremental media library scan and FFprobe metadata indexing",
+        "responses": { "200": { "description": "Number of indexed items." } }
+      }
+    },
+    "/api/v1/media/{id}": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Fetch media detail and per-platform streaming decision",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "$ref": "#/components/parameters/ClientPlatformHeader" },
+          { "$ref": "#/components/parameters/NetworkModeHeader" }
+        ],
+        "responses": {
+          "200": { "description": "Media item details." },
+          "403": { "description": "Blocked by user content-access policy." }
+        }
+      }
+    },
+    "/api/v1/series/{id}": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Fetch TV series detail with seasons and episodes",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "$ref": "#/components/parameters/ClientPlatformHeader" }
+        ],
+        "responses": {
+          "200": { "description": "Series detail." },
+          "403": { "description": "Blocked by user content-access policy." }
+        }
+      }
+    },
+    "/api/v1/media/{id}/stream": {
+      "get": {
+        "tags": ["Streaming"],
+        "summary": "Direct Play HTTP 206 Partial Content byte-range video stream (4 MB chunks)",
+        "security": [{ "bearerAuth": [] }, { "streamTokenQuery": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "Range", "in": "header", "schema": { "type": "string", "example": "bytes=0-4194303" } }
+        ],
+        "responses": {
+          "206": { "description": "Byte-range chunk streamed directly from disk." },
+          "403": { "description": "Blocked by user content-access policy." },
+          "416": { "description": "Requested Range Not Satisfiable." }
+        }
+      }
+    },
+    "/api/v1/media/{id}/hls/master.m3u8": {
+      "get": {
+        "tags": ["Streaming"],
+        "summary": "Dynamic HLS VOD master playlist for Direct Stream fMP4 remux or adaptive transcode",
+        "security": [{ "bearerAuth": [] }, { "streamTokenQuery": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "$ref": "#/components/parameters/ClientPlatformHeader" }
+        ],
+        "responses": { "200": { "description": "HLS master playlist." } }
+      }
+    },
+    "/api/v1/media/{id}/subtitles/{trackIndex}": {
+      "get": {
+        "tags": ["Streaming"],
+        "summary": "Stream normalized WebVTT subtitle track",
+        "security": [{ "bearerAuth": [] }, { "streamTokenQuery": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "trackIndex", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "text/vtt subtitle stream." } }
+      }
+    },
+    "/api/v1/media/{id}/storyboard.vtt": {
+      "get": {
+        "tags": ["Streaming"],
+        "summary": "WebVTT timeline scrub thumbnail cue map",
+        "security": [{ "bearerAuth": [] }, { "streamTokenQuery": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "text/vtt storyboard sprite map." } }
+      }
+    },
+    "/api/v1/playback/progress": {
+      "post": {
+        "tags": ["Playback"],
+        "summary": "Persist cross-device playback heartbeat and auto-promote next episode at >=92%",
+        "parameters": [{ "$ref": "#/components/parameters/ClientPlatformHeader" }],
+        "responses": {
+          "200": { "description": "Updated playback progress." },
+          "403": { "description": "Blocked by user content-access policy." }
+        }
+      }
+    },
+    "/api/v1/playback/continue-watching": {
+      "get": {
+        "tags": ["Playback"],
+        "summary": "Retrieve unfinished Continue Watching queue across all devices",
+        "parameters": [{ "$ref": "#/components/parameters/ClientPlatformHeader" }],
+        "responses": { "200": { "description": "Continue watching list." } }
+      }
+    },
+    "/api/v1/admin/config": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Get all server configuration settings (ADMIN only)",
+        "responses": { "200": { "description": "Server configuration." }, "403": { "description": "Admin role required." } }
+      },
+      "put": {
+        "tags": ["Admin"],
+        "summary": "Persist runtime server configuration overrides (ADMIN only)",
+        "responses": { "200": { "description": "Updated server configuration." }, "403": { "description": "Admin role required." } }
+      }
+    },
+    "/api/v1/admin/system-info": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Fetch live Java 25, GPU encoder, cache usage, and active transcode telemetry (ADMIN only)",
+        "responses": { "200": { "description": "System telemetry." } }
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "tags": ["Admin Users"],
+        "summary": "List all household and guest users with roles, content scopes, and linked SSO identities (ADMIN only)",
+        "responses": { "200": { "description": "Users list." } }
+      }
+    },
+    "/api/v1/admin/users/{id}/access": {
+      "put": {
+        "tags": ["Admin Users"],
+        "summary": "Update user role (ADMIN/MEMBER/KID), content scopes (MOVIES/TV_SHOWS/KIDS), and max age rating",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Updated user." } }
+      }
+    },
+    "/api/v1/admin/users/{id}/suspend": {
+      "post": {
+        "tags": ["Admin Users"],
+        "summary": "Suspend user account (protected against last-admin lockout)",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "User suspended." } }
+      }
+    },
+    "/api/v1/admin/users/{id}/activate": {
+      "post": {
+        "tags": ["Admin Users"],
+        "summary": "Re-activate suspended user account",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "User activated." } }
+      }
+    },
+    "/api/v1/admin/users/{id}": {
+      "delete": {
+        "tags": ["Admin Users"],
+        "summary": "Delete user account (protected against last-admin lockout)",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "204": { "description": "User deleted." } }
+      }
+    },
+    "/api/v1/admin/invites": {
+      "get": {
+        "tags": ["Admin Invites"],
+        "summary": "List all issued signup invite links (ADMIN only)",
+        "responses": { "200": { "description": "Invite list." } }
+      },
+      "post": {
+        "tags": ["Admin Invites"],
+        "summary": "Create a shareable signup invite link with pre-assigned role, content scopes, max uses, and expiry",
+        "responses": { "201": { "description": "Created invite with one-time shareUrl." } }
+      }
+    },
+    "/api/v1/admin/invites/{id}": {
+      "delete": {
+        "tags": ["Admin Invites"],
+        "summary": "Revoke an active signup invite link",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "204": { "description": "Invite revoked." } }
+      }
+    }
+  }
+}

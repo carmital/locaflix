@@ -44,8 +44,8 @@ test.describe('User Management, Shareable Invite Links & Content RBAC', () => {
     await page.getByTestId('invite-signup-submit').click();
 
     // 4. Verify guest sees Home & Movies, does NOT see TV Shows or Server Admin Portal
-    await expect(page.getByRole('button', { name: 'Movies' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'TV Shows' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Movies', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'TV Shows', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /server admin portal/i })).toHaveCount(0);
 
     // 5. Sign out guest, log back in as Admin, grant TV Shows to guest, then clean up guest user

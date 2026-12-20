@@ -698,7 +698,7 @@ flowchart LR
 - **Commit**: `[LFX-046] test(server): add Virtual Thread load benchmark and FFmpeg process reaper stress tests`
 
 #### `LFX-047` — OpenAPI 3.1 Contract Export, `README.md` & Final 4-Tier Release Audit
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `repo` | **Depends On**: `LFX-032`, `LFX-040`, `LFX-044`, `LFX-045`, `LFX-046`
 - **Deliverables**:
   - Configure Springdoc OpenAPI 3.1 spec generation (`docs/openapi.json`) documenting all endpoints and platform headers.
