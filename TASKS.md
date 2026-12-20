@@ -1,6 +1,6 @@
 # Locaflix — Implementation Task Backlog & Git Tracking
 
-This document breaks down the **Locaflix** architecture ([ARCHITECTURE.md](./ARCHITECTURE.md), [HIGH_LEVEL_DESIGN.md](./HIGH_LEVEL_DESIGN.md), [DETAILED_DESIGN.md](./DETAILED_DESIGN.md)) into **40 atomic, commit-sized engineering tasks (`LFX-001` – `LFX-040`)**.
+This document breaks down the **Locaflix** architecture ([ARCHITECTURE.md](./ARCHITECTURE.md), [HIGH_LEVEL_DESIGN.md](./HIGH_LEVEL_DESIGN.md), [DETAILED_DESIGN.md](./DETAILED_DESIGN.md)) into **43 atomic, commit-sized engineering tasks (`LFX-001` – `LFX-043`)**.
 
 ---
 
@@ -34,6 +34,7 @@ flowchart LR
     P6["Phase 6: iOS & Android Client\napps/mobile (LFX-030 to LFX-033)"]
     P7["Phase 7: Android TV & Apple TV\napps/tv (LFX-034 to LFX-037)"]
     P8["Phase 8: Docker, Tunnels &\nRelease Hardening (LFX-038 to LFX-040)"]
+    P9["Phase 9: Settings, About &\nAdmin Config Portal (LFX-041 to LFX-043)"]
 
     P0 --> P1
     P1 --> P2
@@ -46,6 +47,7 @@ flowchart LR
     P5 --> P8
     P6 --> P8
     P7 --> P8
+    P5 --> P9
 ```
 
 ---
@@ -94,6 +96,9 @@ flowchart LR
 | **LFX-038** | `[ ]` | Phase 8 | `infra` | Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS deployment configs |
 | **LFX-039** | `[ ]` | Phase 8 | `server` | Build Virtual Thread load benchmark & idle transcode session leak/reaper tests |
 | **LFX-040** | `[ ]` | Phase 8 | `repo` | Export OpenAPI 3.1 contract, write comprehensive `README.md` & run final 4-tier audit |
+| **LFX-041** | `[ ]` | Phase 9 | `web`, `core-sdk` | Build Client Settings Center (endpoints, quality, subtitles) & About Page (versions, credits, copyright) |
+| **LFX-042** | `[ ]` | Phase 9 | `server` | Implement Admin-only (`ROLE_ADMIN`) Server Configuration API, persisted settings & system telemetry |
+| **LFX-043** | `[ ]` | Phase 9 | `web`, `e2e` | Build Admin-only Server Configuration Portal UI & RBAC Playwright E2E suite |
 
 ---
 
@@ -583,3 +588,50 @@ flowchart LR
 - **Required Tests**:
   - **All 4 Tiers**: Full green build across `server`, `packages/core-sdk`, `apps/web`, `apps/mobile`, `apps/tv`, and `e2e`
 - **Commit**: `[LFX-040] docs(repo): export OpenAPI 3.1 spec, add comprehensive README, and complete 4-tier audit`
+
+---
+
+### Phase 9: Settings Center, About Page & Admin-Only Server Configuration Portal
+
+#### `LFX-041` — Build Client Settings Center & About Page (`apps/web`, `packages/core-sdk`)
+- **Status**: `[ ]`
+- **Scope**: `web`, `core-sdk` | **Depends On**: `LFX-024`, `LFX-027`
+- **Deliverables**:
+  - Add a **Settings & About** entry point (gear icon in `Navbar`) opening a dedicated Configuration Center with tabs for **Playback & Display**, **Server Connection**, and **About**.
+  - **Settings**: Persist client preferences in `StorageAdapter` (LAN/WAN endpoint URLs with live connection test & mode probe, preferred playback quality default, auto-play toggle, default subtitle language preference).
+  - **About Page**: Display client app version, live server version & Java 25 Virtual Threads status (from `/api/v1/health`), active server name/mode, open-source technology credits (Spring Boot, FFmpeg, React, Hls.js, SQLite, Lucide), and Locaflix copyright & license notice.
+- **Required Tests**:
+  - **Unit**: `preferencesStore.test.ts` (`core-sdk` preference persistence & defaults)
+  - **Component**: `SettingsAndAboutModal.test.tsx` (RTL testing preference changes, endpoint re-probe, and About version/credits rendering)
+  - **Integration**: `settingsAndAbout.integration.test.tsx` (MSW verifying live `/api/v1/health` version rendering & preference persistence)
+- **Commit**: `[LFX-041] feat(web): add client Settings Center and About page with app/server versions and credits`
+
+#### `LFX-042` — Implement Admin-Only (`ROLE_ADMIN`) Server Configuration API & System Telemetry
+- **Status**: `[ ]`
+- **Scope**: `server` | **Depends On**: `LFX-012`, `LFX-016`
+- **Deliverables**:
+  - Add Liquibase migration & JPA entity/repository (`server_settings`) persisting runtime-editable server configurations (media library paths, auto-watch enabled, scan batch size, FFmpeg/FFprobe paths, hardware acceleration mode, transcode bitrate ladder & idle reaper timeout, Direct Play chunk size, mDNS toggle, allowed LAN/WAN CORS origins, login rate-limit threshold).
+  - Implement `AdminConfigService` & `AdminConfigController` (`GET /api/v1/admin/config`, `PUT /api/v1/admin/config`, `POST /api/v1/admin/config/reset`, `GET /api/v1/admin/system-info`, `POST /api/v1/admin/cache/clear`) strictly guarded by Spring Security **`hasRole("ADMIN")`** (`403 Forbidden` for `MEMBER`/`KID` users).
+  - Validate paths against traversal/invalid locations, mask sensitive secrets (never return raw JWT/HMAC keys), and log all admin configuration mutations.
+- **Required Tests**:
+  - **Unit**: `AdminConfigServiceTest` (validation, secret masking, default fallback & reset)
+  - **Component**: `AdminConfigControllerSliceTest` (`@WebMvcTest` verifying `200 OK` for `ADMIN`, `403 Forbidden` for `MEMBER`/`KID`, `401 Unauthorized` unauthenticated)
+  - **Integration**: `AdminConfigIntegrationTest` (SQLite persistence, live config reload, and RBAC enforcement)
+- **Commit**: `[LFX-042] feat(server): implement admin-only Server Configuration API and system telemetry`
+
+#### `LFX-043` — Build Admin-Only Server Configuration Portal UI & RBAC E2E Suite
+- **Status**: `[ ]`
+- **Scope**: `web`, `core-sdk`, `e2e` | **Depends On**: `LFX-041`, `LFX-042`
+- **Deliverables**:
+  - Extend `LocaflixApiClient` & TanStack Query hooks in `packages/core-sdk` with typed admin configuration DTOs and mutations.
+  - Build **Server Administration Portal** UI in `apps/web` accessible **exclusively** when `user.role === 'ADMIN'` (hidden from non-admin users in the UI and gated if navigated to directly):
+    - **Media Libraries**: Manage library root paths, toggle file watcher, configure batch size, trigger scan.
+    - **Transcoding & Hardware**: View detected GPU encoders, configure FFmpeg/FFprobe binaries, hardware accel mode, idle timeout, and Direct Play chunk size.
+    - **Network & Security**: Configure mDNS discovery, allowed WAN/LAN origins, and login rate-limit policy.
+    - **System Telemetry & Maintenance**: Live Java/OS/Server version, active FFmpeg transcode sessions, scratch/artwork cache size with one-click cache clear.
+  - Add Playwright full-stack E2E spec (`e2e/web/admin-config-portal.spec.ts`) verifying admin updates persist across reloads and non-admin accounts are blocked.
+- **Required Tests**:
+  - **Component**: `AdminConfigPortal.test.tsx` (RTL testing form validation, save/reset states, and non-admin visibility hide)
+  - **Integration**: `adminPortalRbac.integration.test.tsx` (MSW)
+  - **E2E**: `e2e/web/admin-config-portal.spec.ts` (Playwright)
+- **Commit**: `[LFX-043] feat(web): build admin-only Server Configuration Portal UI and RBAC E2E tests`
