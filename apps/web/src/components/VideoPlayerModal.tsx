@@ -36,7 +36,11 @@ export interface VideoPlayerModalProps {
 }
 
 const SEEK_STEP_SECONDS = 10;
-const CONTROLS_HIDE_DELAY_MS = 3_500;
+export const CONTROLS_HIDE_DELAY_MS = 5_000;
+
+function stripWebVttTags(raw: string): string {
+  return raw.replace(/<[^>]+>/g, '');
+}
 
 interface QualityMenuItem {
   id: QualityOption;
@@ -94,6 +98,7 @@ export function VideoPlayerModal({
   const initialSeekDoneRef = useRef(false);
   const lastKnownPositionRef = useRef(0);
   const flushedOnCloseRef = useRef(false);
+  const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const openMedia = usePlayerStore((s) => s.openMedia);
   const setStreamSession = usePlayerStore((s) => s.setStreamSession);
@@ -123,6 +128,7 @@ export function VideoPlayerModal({
   const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
   const [subtitleMenuOpen, setSubtitleMenuOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [activeSubtitleLines, setActiveSubtitleLines] = useState<readonly string[]>([]);
 
   const streamSessionQuery = useStreamSession(apiClient, item.id);
   const streamToken = streamSessionQuery.data?.streamToken ?? null;
@@ -423,19 +429,40 @@ export function VideoPlayerModal({
     };
   }, [handleClose, handleToggleFullscreen, seekBy, toggleMute, togglePlayPause]);
 
-  // Auto-hide controls while playing
+  const clearHideControlsTimer = useCallback((): void => {
+    if (hideControlsTimerRef.current !== null) {
+      clearTimeout(hideControlsTimerRef.current);
+      hideControlsTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleControlsHide = useCallback((): void => {
+    clearHideControlsTimer();
+    if (qualityMenuOpen || subtitleMenuOpen) {
+      return;
+    }
+    hideControlsTimerRef.current = setTimeout(() => {
+      setControlsVisible(false);
+    }, CONTROLS_HIDE_DELAY_MS);
+  }, [clearHideControlsTimer, qualityMenuOpen, subtitleMenuOpen]);
+
+  const handlePlayerActivity = useCallback((): void => {
+    setControlsVisible(true);
+    scheduleControlsHide();
+  }, [scheduleControlsHide]);
+
+  // Auto-hide controls & time bar after 5 seconds of mouse inactivity (kept visible while menus are open)
   useEffect(() => {
-    if (!isPlaying) {
+    if (qualityMenuOpen || subtitleMenuOpen) {
+      clearHideControlsTimer();
       setControlsVisible(true);
       return;
     }
-    const timer = setTimeout(() => {
-      setControlsVisible(false);
-    }, CONTROLS_HIDE_DELAY_MS);
+    scheduleControlsHide();
     return () => {
-      clearTimeout(timer);
+      clearHideControlsTimer();
     };
-  }, [isPlaying, controlsVisible]);
+  }, [clearHideControlsTimer, qualityMenuOpen, scheduleControlsHide, subtitleMenuOpen]);
 
   // Sync volume/mute to DOM <video>
   useEffect(() => {
@@ -447,24 +474,58 @@ export function VideoPlayerModal({
     video.volume = volume;
   }, [isMuted, volume]);
 
-  // Sync active subtitle track mode on DOM <video>.textTracks
+  // Sync active subtitle track on DOM <video>.textTracks (hidden mode -> custom overlay above time bar)
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !video.textTracks) {
+      setActiveSubtitleLines([]);
       return;
     }
+
+    let selectedTrack: TextTrack | null = null;
     for (let i = 0; i < video.textTracks.length; i++) {
       const domTrack = video.textTracks[i];
       const dtoTrack = item.subtitles[i];
       if (!domTrack || !dtoTrack) {
         continue;
       }
-      domTrack.mode =
-        activeSubtitleTrackIndex !== null && dtoTrack.streamIndex === activeSubtitleTrackIndex
-          ? 'showing'
-          : 'disabled';
+      const isSelected =
+        activeSubtitleTrackIndex !== null && dtoTrack.streamIndex === activeSubtitleTrackIndex;
+      domTrack.mode = isSelected ? 'hidden' : 'disabled';
+      if (isSelected) {
+        selectedTrack = domTrack;
+      }
     }
-  }, [activeSubtitleTrackIndex, item.subtitles]);
+
+    if (!selectedTrack) {
+      setActiveSubtitleLines([]);
+      return;
+    }
+
+    const extractActiveCueLines = (): void => {
+      if (!selectedTrack || !selectedTrack.activeCues || selectedTrack.activeCues.length === 0) {
+        setActiveSubtitleLines([]);
+        return;
+      }
+      const lines: string[] = [];
+      for (let i = 0; i < selectedTrack.activeCues.length; i++) {
+        const cue = selectedTrack.activeCues[i];
+        if (cue && 'text' in cue && typeof (cue as VTTCue).text === 'string') {
+          const text = stripWebVttTags((cue as VTTCue).text).trim();
+          if (text.length > 0) {
+            lines.push(text);
+          }
+        }
+      }
+      setActiveSubtitleLines(lines);
+    };
+
+    extractActiveCueLines();
+    selectedTrack.addEventListener('cuechange', extractActiveCueLines);
+    return () => {
+      selectedTrack?.removeEventListener('cuechange', extractActiveCueLines);
+    };
+  }, [activeSubtitleTrackIndex, item.subtitles, streamToken]);
 
   const qualityOptions: readonly QualityMenuItem[] = useMemo(() => {
     const list: QualityMenuItem[] = [];
@@ -486,14 +547,19 @@ export function VideoPlayerModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Playing ${item.title}`}
-      onMouseMove={() => setControlsVisible(true)}
-      className="fixed inset-0 z-50 flex flex-col bg-black"
+      onMouseMove={handlePlayerActivity}
+      className={cn(
+        'fixed inset-0 z-50 flex flex-col bg-black',
+        !controlsVisible && 'cursor-none',
+      )}
     >
       {/* Top Bar */}
       <div
+        data-testid="player-top-bar"
+        data-visible={controlsVisible ? 'true' : 'false'}
         className={cn(
-          'pointer-events-auto absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-gradient-to-b from-black/90 via-black/50 to-transparent px-6 py-4 transition-opacity duration-300',
-          controlsVisible ? 'opacity-100' : 'opacity-0',
+          'absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-gradient-to-b from-black/90 via-black/50 to-transparent px-6 py-4 transition-opacity duration-300',
+          controlsVisible ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0',
         )}
       >
         <div className="flex items-center gap-3">
@@ -582,17 +648,36 @@ export function VideoPlayerModal({
                 srcLang={track.languageCode}
                 label={track.label}
                 src={apiClient.buildSubtitleUrl(item.id, track.streamIndex, streamToken)}
-                default={activeSubtitleTrackIndex === track.streamIndex}
               />
             ))}
         </video>
+
+        {/* Custom Subtitle Overlay — anchored above the media player time bar so the last line never overlaps */}
+        {activeSubtitleLines.length > 0 && (
+          <div
+            data-testid="subtitle-overlay"
+            aria-live="polite"
+            className="pointer-events-none absolute inset-x-6 bottom-32 z-20 flex flex-col items-center justify-end gap-1 text-center"
+          >
+            {activeSubtitleLines.map((line, index) => (
+              <p
+                key={`${index}-${line}`}
+                className="max-w-4xl whitespace-pre-line rounded-lg bg-black/80 px-4 py-1.5 text-lg font-semibold leading-snug text-white shadow-2xl backdrop-blur-sm sm:text-xl md:text-2xl"
+              >
+                {line}
+              </p>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Bottom Controls */}
       <div
+        data-testid="player-bottom-controls"
+        data-visible={controlsVisible ? 'true' : 'false'}
         className={cn(
-          'pointer-events-auto absolute inset-x-0 bottom-0 z-20 space-y-3 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-6 pb-5 pt-10 transition-opacity duration-300',
-          controlsVisible ? 'opacity-100' : 'opacity-0',
+          'absolute inset-x-0 bottom-0 z-20 space-y-3 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-6 pb-5 pt-10 transition-opacity duration-300',
+          controlsVisible ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0',
         )}
       >
         {/* Storyboard Scrub Bar */}

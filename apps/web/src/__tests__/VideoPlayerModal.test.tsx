@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { LocaflixApiClient, usePlayerStore, type MediaItem } from '@locaflix/core-sdk';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { VideoPlayerModal } from '../components/VideoPlayerModal.js';
+import { CONTROLS_HIDE_DELAY_MS, VideoPlayerModal } from '../components/VideoPlayerModal.js';
 
 const { hlsLoadSourceMock, hlsAttachMediaMock, hlsDestroyMock, hlsOnMock } = vi.hoisted(() => ({
   hlsLoadSourceMock: vi.fn(),
@@ -251,5 +251,147 @@ describe('VideoPlayerModal', () => {
     // Unmount cleans up Hls.js instance
     unmount();
     expect(hlsDestroyMock).toHaveBeenCalled();
+  });
+
+  it('should hide time bar and controls after 5 seconds of inactivity and reappear on mouse movement', async () => {
+    // Arrange
+    vi.useFakeTimers();
+    try {
+      const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const apiClient = new LocaflixApiClient({
+        platform: 'WEB',
+        getBaseUrl: () => 'http://localhost:8080',
+        getNetworkMode: () => 'LAN',
+        getAccessToken: () => 'jwt',
+        getRefreshToken: () => null,
+      });
+      vi.spyOn(apiClient, 'issueStreamToken').mockResolvedValue({
+        streamToken: 'scoped-tok-hide',
+        expiresAt: '2026-12-20T06:00:00Z',
+      });
+      vi.spyOn(apiClient, 'recordPlaybackProgress').mockResolvedValue({
+        mediaId: 12,
+        positionSeconds: 0,
+        durationSeconds: 600,
+        progressPercent: 0,
+        completed: false,
+        lastClientPlatform: 'WEB',
+        updatedAt: '2026-12-20T00:00:00Z',
+        nextEpisodeMediaId: null,
+      });
+
+      render(
+        <QueryClientProvider client={queryClient}>
+          <VideoPlayerModal item={DIRECT_PLAY_MEDIA} apiClient={apiClient} onClose={vi.fn()} />
+        </QueryClientProvider>,
+      );
+
+      const dialog = screen.getByRole('dialog');
+      const bottomControls = screen.getByTestId('player-bottom-controls');
+      const topBar = screen.getByTestId('player-top-bar');
+
+      // Initially visible
+      expect(bottomControls).toHaveAttribute('data-visible', 'true');
+      expect(topBar).toHaveAttribute('data-visible', 'true');
+
+      // Still visible at 4.9s
+      act(() => {
+        vi.advanceTimersByTime(CONTROLS_HIDE_DELAY_MS - 100);
+      });
+      expect(bottomControls).toHaveAttribute('data-visible', 'true');
+
+      // Hidden at 5.0s
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      expect(bottomControls).toHaveAttribute('data-visible', 'false');
+      expect(topBar).toHaveAttribute('data-visible', 'false');
+
+      // Mouse movement over video window immediately restores controls and resets the 5s timer
+      fireEvent.mouseMove(dialog);
+      expect(bottomControls).toHaveAttribute('data-visible', 'true');
+      expect(topBar).toHaveAttribute('data-visible', 'true');
+
+      // Moving mouse again at 3s resets the 5s timer so controls stay visible at 6s
+      act(() => {
+        vi.advanceTimersByTime(3_000);
+      });
+      fireEvent.mouseMove(dialog);
+      act(() => {
+        vi.advanceTimersByTime(3_000);
+      });
+      expect(bottomControls).toHaveAttribute('data-visible', 'true');
+
+      // After full 5s of idle from last movement -> hides again
+      act(() => {
+        vi.advanceTimersByTime(2_000);
+      });
+      expect(bottomControls).toHaveAttribute('data-visible', 'false');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('should render active multi-line subtitles in the elevated overlay positioned above the time bar', async () => {
+    // Arrange
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const apiClient = new LocaflixApiClient({
+      platform: 'WEB',
+      getBaseUrl: () => 'http://localhost:8080',
+      getNetworkMode: () => 'LAN',
+      getAccessToken: () => 'jwt',
+      getRefreshToken: () => null,
+    });
+    vi.spyOn(apiClient, 'issueStreamToken').mockResolvedValue({
+      streamToken: 'scoped-tok-sub-overlay',
+      expiresAt: '2026-12-20T06:00:00Z',
+    });
+    vi.spyOn(apiClient, 'recordPlaybackProgress').mockResolvedValue({
+      mediaId: 12,
+      positionSeconds: 0,
+      durationSeconds: 600,
+      progressPercent: 0,
+      completed: false,
+      lastClientPlatform: 'WEB',
+      updatedAt: '2026-12-20T00:00:00Z',
+      nextEpisodeMediaId: null,
+    });
+
+    const mediaWithSub: MediaItem = {
+      ...DIRECT_PLAY_MEDIA,
+      subtitles: [{ id: 1, streamIndex: 0, languageCode: 'en', label: 'EN (SRT)', embedded: false }],
+    };
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <VideoPlayerModal item={mediaWithSub} apiClient={apiClient} onClose={vi.fn()} />
+      </QueryClientProvider>,
+    );
+
+    const video = screen.getByTestId('locaflix-video-element') as HTMLVideoElement;
+    const listeners = new Map<string, () => void>();
+    const mockTrack = {
+      mode: 'disabled' as TextTrackMode,
+      activeCues: [{ text: 'First subtitle line\n<i>Second subtitle line</i>' }],
+      addEventListener: (event: string, fn: () => void) => listeners.set(event, fn),
+      removeEventListener: (event: string) => listeners.delete(event),
+    };
+    Object.defineProperty(video, 'textTracks', {
+      configurable: true,
+      value: [mockTrack],
+    });
+
+    // Act: enable English subtitle track
+    fireEvent.click(screen.getByRole('button', { name: /subtitles/i }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /EN \(SRT\)/i }));
+
+    // Assert: native track set to 'hidden' (preventing low duplicate caption) and elevated overlay renders clean lines
+    await waitFor(() => {
+      expect(mockTrack.mode).toBe('hidden');
+      const overlay = screen.getByTestId('subtitle-overlay');
+      expect(overlay).toHaveTextContent('First subtitle line');
+      expect(overlay).toHaveTextContent('Second subtitle line');
+      expect(overlay.className).toContain('bottom-32');
+    });
   });
 });
