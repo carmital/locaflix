@@ -689,7 +689,7 @@ flowchart LR
 - **Commit**: `[LFX-045] feat(infra): add Docker, Cloudflare Tunnel, and Caddy HTTPS deployment configurations`
 
 #### `LFX-046` — Virtual Thread Load Benchmarking & Transcode Reaper Hardening
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-017`
 - **Deliverables**:
   - Implement `ServerLoadAndReaperStabilityTest` simulating simultaneous byte-range Direct Play streams, concurrent playback heartbeats across Virtual Threads, live folder indexing, and rapid HLS seek restarts, asserting zero `SQLITE_BUSY` errors, zero leaked FFmpeg processes, and deterministic scratch directory cleanup.
