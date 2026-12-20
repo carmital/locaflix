@@ -26,7 +26,7 @@
 - Every feature, endpoint, or bug fix must include corresponding unit, component, integration, and E2E test coverage.
 
 ## Task Tracking & Git Commit Guidelines
-- All implementation work must follow the tracked task backlog in `TASKS.md` (`LFX-001` through `LFX-048`).
+- All implementation work must follow the tracked task backlog in `TASKS.md` (`LFX-001` through `LFX-052`).
 - Complete one task at a time in dependency order (unless parallelized on isolated branches), verify all required tests pass, update the task status in `TASKS.md` (`[x]`), and create a dedicated Git commit marked with the task ID.
 - **Mandatory Commit Message Format**: `[LFX-XXX] <type>(<scope>): <description>` (e.g., `[LFX-008] feat(server): implement 3-tier StreamingDecisionService with unit tests`).
 

@@ -1,6 +1,6 @@
 # Locaflix — Implementation Task Backlog & Git Tracking
 
-This document breaks down the **Locaflix** architecture ([ARCHITECTURE.md](./ARCHITECTURE.md), [HIGH_LEVEL_DESIGN.md](./HIGH_LEVEL_DESIGN.md), [DETAILED_DESIGN.md](./DETAILED_DESIGN.md)) into **48 atomic, commit-sized engineering tasks (`LFX-001` – `LFX-048`)**.
+This document breaks down the **Locaflix** architecture ([ARCHITECTURE.md](./ARCHITECTURE.md), [HIGH_LEVEL_DESIGN.md](./HIGH_LEVEL_DESIGN.md), [DETAILED_DESIGN.md](./DETAILED_DESIGN.md)) into **52 atomic, commit-sized engineering tasks (`LFX-001` – `LFX-052`)**.
 
 ---
 
@@ -34,9 +34,10 @@ flowchart LR
     P6["Phase 6: Settings, About &\nAdmin Config Portal (LFX-030 to LFX-032)"]
     P7["Phase 7: iOS & Android Client\napps/mobile (LFX-033 to LFX-036)"]
     P8["Phase 8: Android TV & Apple TV\napps/tv (LFX-037 to LFX-040)"]
-    P9["Phase 9: Docker, Tunnels &\nRelease Hardening (LFX-041 to LFX-043)"]
-    P10["Phase 10: Mobile & TV Store Releases\nPlay Store & App Store (LFX-044 to LFX-045)"]
-    P11["Phase 11: Server CLI Distribution\nHomebrew, apt-get & wget (LFX-046 to LFX-048)"]
+    P9["Phase 9: User Management, SSO,\nInvites & Content RBAC (LFX-041 to LFX-044)"]
+    P10["Phase 10: Docker, Tunnels &\nRelease Hardening (LFX-045 to LFX-047)"]
+    P11["Phase 11: Mobile & TV Store Releases\nPlay Store & App Store (LFX-048 to LFX-049)"]
+    P12["Phase 12: Server CLI Distribution\nHomebrew, apt-get & wget (LFX-050 to LFX-052)"]
 
     P0 --> P1
     P1 --> P2
@@ -50,10 +51,9 @@ flowchart LR
     P6 --> P9
     P7 --> P9
     P8 --> P9
-    P7 --> P10
-    P8 --> P10
     P9 --> P10
-    P9 --> P11
+    P10 --> P11
+    P10 --> P12
 ```
 
 ---
@@ -102,14 +102,18 @@ flowchart LR
 | **LFX-038** | `[ ]` | Phase 8 | `tv` | Build 10-foot spatial focus navigation (`TvSidebar`, `TvFocusRail`, `TvFocusableCard`) |
 | **LFX-039** | `[ ]` | Phase 8 | `tv` | Build `TvDetailScreen` & `TvPlayerScreen` (Siri/D-pad remote keys, 4K HDR Direct Play/Remux) |
 | **LFX-040** | `[ ]` | Phase 8 | `e2e` | Implement cross-platform continuity integration & TV Maestro E2E verification |
-| **LFX-041** | `[ ]` | Phase 9 | `infra` | Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS deployment configs |
-| **LFX-042** | `[ ]` | Phase 9 | `server` | Build Virtual Thread load benchmark & idle transcode session leak/reaper tests |
-| **LFX-043** | `[ ]` | Phase 9 | `repo` | Export OpenAPI 3.1 contract, write comprehensive `README.md` & run final 4-tier audit |
-| **LFX-044** | `[ ]` | Phase 10 | `mobile`, `infra` | Configure signing, store metadata & CI/CD release of Android & iOS mobile apps to Google Play & Apple App Store |
-| **LFX-045** | `[ ]` | Phase 10 | `tv`, `infra` | Configure TV assets, Leanback/tvOS compliance & CI/CD release of Android TV & Apple TV apps to official stores |
-| **LFX-046** | `[ ]` | Phase 11 | `infra`, `server` | Package & publish `locaflix-server` to a Homebrew Tap (`brew install` & `brew services` daemon) |
-| **LFX-047** | `[ ]` | Phase 11 | `infra`, `server` | Build signed Debian/Ubuntu `.deb` package, `systemd` service & APT repository (`apt-get install locaflix-server`) |
-| **LFX-048** | `[ ]` | Phase 11 | `infra`, `server` | Publish standalone `wget` release bundles, SHA-256 checksums & verified one-line shell installer script |
+| **LFX-041** | `[ ]` | Phase 9 | `server`, `web` | Implement OAuth2/OIDC SSO sign-in (Google, Microsoft & Apple accounts) & identity linking |
+| **LFX-042** | `[ ]` | Phase 9 | `server`, `web` | Implement shareable signup invite links with pre-assigned role/content scopes & onboarding flow |
+| **LFX-043** | `[ ]` | Phase 9 | `server` | Implement user role & content-access RBAC (`ADMIN`/`MEMBER`/`KID`, Movies/TV Shows/Kids enforcement) |
+| **LFX-044** | `[ ]` | Phase 9 | `web`, `e2e` | Build Admin User Management & Invite Portal UI, scoped client nav & Playwright RBAC E2E suite |
+| **LFX-045** | `[ ]` | Phase 10 | `infra` | Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS deployment configs |
+| **LFX-046** | `[ ]` | Phase 10 | `server` | Build Virtual Thread load benchmark & idle transcode session leak/reaper tests |
+| **LFX-047** | `[ ]` | Phase 10 | `repo` | Export OpenAPI 3.1 contract, write comprehensive `README.md` & run final 4-tier audit |
+| **LFX-048** | `[ ]` | Phase 11 | `mobile`, `infra` | Configure signing, store metadata & CI/CD release of Android & iOS mobile apps to Google Play & Apple App Store |
+| **LFX-049** | `[ ]` | Phase 11 | `tv`, `infra` | Configure TV assets, Leanback/tvOS compliance & CI/CD release of Android TV & Apple TV apps to official stores |
+| **LFX-050** | `[ ]` | Phase 12 | `infra`, `server` | Package & publish `locaflix-server` to a Homebrew Tap (`brew install` & `brew services` daemon) |
+| **LFX-051** | `[ ]` | Phase 12 | `infra`, `server` | Build signed Debian/Ubuntu `.deb` package, `systemd` service & APT repository (`apt-get install locaflix-server`) |
+| **LFX-052** | `[ ]` | Phase 12 | `infra`, `server` | Publish standalone `wget` release bundles, SHA-256 checksums & verified one-line shell installer script |
 
 ---
 
@@ -615,94 +619,151 @@ flowchart LR
 
 ---
 
-### Phase 9: Production Deployment, Tunnel Templates & Release Hardening
+### Phase 9: User Management, SSO (Google / Microsoft / Apple), Invite Links & Content RBAC
 
-#### `LFX-041` — Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS Configs
+#### `LFX-041` — Implement OAuth2 / OIDC SSO Sign-In (Google, Microsoft & Apple Accounts)
 - **Status**: `[ ]`
-- **Scope**: `infra` | **Depends On**: `LFX-019`, `LFX-028`
+- **Scope**: `server`, `core-sdk`, `web` | **Depends On**: `LFX-012`, `LFX-031`
+- **Deliverables**:
+  - Add Liquibase migration (`003-user-management-sso.yaml`) creating `user_identities` (`provider` in `GOOGLE | MICROSOFT | APPLE`, `provider_subject`, `email`, `linked_at`) and extending `users` with `email`, `status` (`ACTIVE | SUSPENDED`), `allowed_content_scopes` (`MOVIES`, `TV_SHOWS`, `KIDS`), and `max_age_rating`.
+  - Implement `SsoAuthService` & `SsoAuthController` (`GET /api/v1/auth/sso/providers`, `POST /api/v1/auth/sso/callback`, `POST /api/v1/auth/sso/link`) verifying OIDC ID tokens / PKCE callbacks from **Google**, **Microsoft**, and **Apple** via JWKS validation and issuing standard Locaflix stateless JWT + refresh tokens.
+  - Extend `LoginView` and `@locaflix/core-sdk` to render enabled **Continue with Google / Microsoft / Apple** SSO buttons dynamically based on server configuration.
+- **Required Tests**:
+  - **Unit**: `SsoTokenVerifierTest` (valid/expired/wrong-audience JWKS verification for Google, Microsoft, Apple)
+  - **Component**: `SsoAuthControllerSliceTest` (`@WebMvcTest`), `LoginViewSso.test.tsx` (RTL)
+  - **Integration**: `SsoAuthIntegrationTest`
+- **Commit**: `[LFX-041] feat(server): implement Google, Microsoft, and Apple OIDC SSO authentication`
+
+#### `LFX-042` — Implement Shareable Signup Invite Links & Self-Service Onboarding
+- **Status**: `[ ]`
+- **Scope**: `server`, `core-sdk`, `web` | **Depends On**: `LFX-041`
+- **Deliverables**:
+  - Add `signup_invites` table (`invite_token_hash`, `created_by_user_id`, `assigned_role`, `allowed_content_scopes`, `max_age_rating`, `max_uses`, `uses_count`, `expires_at`, `revoked_at`, `note`).
+  - Implement Admin Invite API (`POST /api/v1/admin/invites`, `GET /api/v1/admin/invites`, `DELETE /api/v1/admin/invites/{id}`) generating shareable signup URLs (`https://<server>/signup?invite=<token>`) with pre-assigned role (`ADMIN`, `MEMBER`, `KID`), content access (`MOVIES`, `TV_SHOWS`, `KIDS`), expiry, and usage cap.
+  - Implement public invite verification & signup (`GET /api/v1/auth/invites/{token}`, `POST /api/v1/auth/signup-with-invite`) supporting both local username/password creation and Google/Microsoft/Apple SSO signup, plus `InviteSignupView.tsx` in `apps/web`.
+- **Required Tests**:
+  - **Unit**: `InviteServiceTest` (hash verification, single/multi-use exhaustion, expiry & revocation)
+  - **Component**: `InviteControllerSliceTest`, `InviteSignupView.test.tsx`
+  - **Integration**: `InviteSignupIntegrationTest`
+- **Commit**: `[LFX-042] feat(server): add shareable signup invite links and invited user onboarding`
+
+#### `LFX-043` — Implement User Role Management & Content-Access RBAC (Movies, TV Shows, Kids & Admin)
+- **Status**: `[ ]`
+- **Scope**: `server` | **Depends On**: `LFX-041`, `LFX-042`
+- **Deliverables**:
+  - Implement `ContentAccessPolicy` enforcing per-user content permissions (`MOVIES`, `TV_SHOWS`, `KIDS` with kid-safe rating ceiling such as `G` / `PG` / `TV-Y` / `TV-G` / `TV-PG`) across `CatalogService` (`/library/sections`, `/media/{id}`, `/series/{id}`), `StreamTokenService`, `MediaStreamController`, `HlsController`, and `PlaybackService` (`403 Forbidden` on unauthorized direct media/stream access).
+  - Implement Admin User Management API (`GET /api/v1/admin/users`, `PUT /api/v1/admin/users/{id}/access`, `POST /api/v1/admin/users/{id}/suspend`, `POST /api/v1/admin/users/{id}/activate`, `DELETE /api/v1/admin/users/{id}`) with last-admin lockout protection.
+- **Required Tests**:
+  - **Unit**: `ContentAccessPolicyTest` (Movies-only, TV-only, Kids rating filter, Admin unrestricted), `AdminUserServiceTest` (last-admin guard)
+  - **Component**: `AdminUserControllerSliceTest` (`403` for non-admins)
+  - **Integration**: `ContentAccessEnforcementIntegrationTest`
+- **Commit**: `[LFX-043] feat(server): enforce per-user Movies, TV Shows, Kids, and Admin RBAC across catalog and streams`
+
+#### `LFX-044` — Build Admin User Management & Invite Portal UI & RBAC E2E Suite
+- **Status**: `[ ]`
+- **Scope**: `web`, `core-sdk`, `e2e` | **Depends On**: `LFX-032`, `LFX-042`, `LFX-043`
+- **Deliverables**:
+  - Add **Users & Invites** panel inside the Admin-only Server Configuration Portal (`apps/web`):
+    - Manage household/guest users: assign roles (`ADMIN` / `MEMBER` / `KID`), toggle access to **Movies**, **TV Shows**, and **Kids**, view linked Google/Microsoft/Apple SSO identities, and suspend/activate/remove users.
+    - Generate & copy shareable signup invite links with preset role, content access, expiry, and usage limit; revoke active invites.
+  - Dynamically adapt navigation categories in `apps/web` (`Home`, `Movies`, `TV Shows`, `Kids`) to the signed-in user's assigned content permissions.
+  - Author Playwright full-stack E2E spec (`e2e/web/user-management-and-invites.spec.ts`) covering invite creation -> guest signup -> content restriction enforcement (`403` on unauthorized category) -> admin role/access updates.
+- **Required Tests**:
+  - **Component**: `AdminUsersAndInvitesPanel.test.tsx` (RTL)
+  - **Integration**: `userManagementRbac.integration.test.tsx` (MSW)
+  - **E2E**: `e2e/web/user-management-and-invites.spec.ts` (Playwright)
+- **Commit**: `[LFX-044] feat(web): build Admin Users and Invite Link portal with content-access RBAC E2E tests`
+
+---
+
+### Phase 10: Production Deployment, Tunnel Templates & Release Hardening
+
+#### `LFX-045` — Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS Configs
+- **Status**: `[ ]`
+- **Scope**: `infra` | **Depends On**: `LFX-019`, `LFX-028`, `LFX-044`
 - **Deliverables**:
   - Create multi-stage `Dockerfile` building `apps/web` and `server/` into a production Java 25 LTS + FFmpeg container image with optional GPU passthrough profiles.
   - Create `docker-compose.yml` + `infra/cloudflared/config.example.yml` (zero-open-port WAN tunnel) + `infra/caddy/Caddyfile` (automatic Let's Encrypt HTTPS + local TLS option).
 - **Required Tests**:
   - **Integration**: Config validation test & container build/health-probe verification script
-- **Commit**: `[LFX-041] feat(infra): add Docker, Cloudflare Tunnel, and Caddy HTTPS deployment configurations`
+- **Commit**: `[LFX-045] feat(infra): add Docker, Cloudflare Tunnel, and Caddy HTTPS deployment configurations`
 
-#### `LFX-042` — Virtual Thread Load Benchmarking & Transcode Reaper Hardening
+#### `LFX-046` — Virtual Thread Load Benchmarking & Transcode Reaper Hardening
 - **Status**: `[ ]`
 - **Scope**: `server` | **Depends On**: `LFX-017`
 - **Deliverables**:
   - Implement `ServerLoadAndReaperStabilityTest` simulating simultaneous byte-range Direct Play streams, concurrent playback heartbeats across Virtual Threads, live folder indexing, and rapid HLS seek restarts, asserting zero `SQLITE_BUSY` errors, zero leaked FFmpeg processes, and deterministic scratch directory cleanup.
 - **Required Tests**:
   - **Integration / Stress**: `ServerLoadAndReaperStabilityTest` passing under high concurrency
-- **Commit**: `[LFX-042] test(server): add Virtual Thread load benchmark and FFmpeg process reaper stress tests`
+- **Commit**: `[LFX-046] test(server): add Virtual Thread load benchmark and FFmpeg process reaper stress tests`
 
-#### `LFX-043` — OpenAPI 3.1 Contract Export, `README.md` & Final 4-Tier Release Audit
+#### `LFX-047` — OpenAPI 3.1 Contract Export, `README.md` & Final 4-Tier Release Audit
 - **Status**: `[ ]`
-- **Scope**: `repo` | **Depends On**: `LFX-032`, `LFX-040`, `LFX-041`, `LFX-042`
+- **Scope**: `repo` | **Depends On**: `LFX-032`, `LFX-040`, `LFX-044`, `LFX-045`, `LFX-046`
 - **Deliverables**:
   - Configure Springdoc OpenAPI 3.1 spec generation (`docs/openapi.json`) documenting all endpoints and platform headers.
-  - Write comprehensive root `README.md` covering architecture overview, local setup, media folder organization, LAN mDNS discovery, Cloudflare Tunnel WAN setup, and running Web, iOS, Android, Android TV, and Apple TV apps + all 4 test tiers.
-  - Run full monorepo test verification (Unit + Component + Integration + E2E) and mark `LFX-043` complete.
+  - Write comprehensive root `README.md` covering architecture overview, local setup, media folder organization, LAN mDNS discovery, Cloudflare Tunnel WAN setup, SSO/invite user management, and running Web, iOS, Android, Android TV, and Apple TV apps + all 4 test tiers.
+  - Run full monorepo test verification (Unit + Component + Integration + E2E) and mark `LFX-047` complete.
 - **Required Tests**:
   - **All 4 Tiers**: Full green build across `server`, `packages/core-sdk`, `apps/web`, `apps/mobile`, `apps/tv`, and `e2e`
-- **Commit**: `[LFX-043] docs(repo): export OpenAPI 3.1 spec, add comprehensive README, and complete 4-tier audit`
+- **Commit**: `[LFX-047] docs(repo): export OpenAPI 3.1 spec, add comprehensive README, and complete 4-tier audit`
 
 ---
 
-### Phase 10: Mobile & TV Official Store Deployment & Release (Google Play & Apple App Store)
+### Phase 11: Mobile & TV Official Store Deployment & Release (Google Play & Apple App Store)
 
-#### `LFX-044` — Release Mobile Apps (`apps/mobile`) to Google Play Store & Apple App Store
+#### `LFX-048` — Release Mobile Apps (`apps/mobile`) to Google Play Store & Apple App Store
 - **Status**: `[ ]`
-- **Scope**: `mobile`, `infra` | **Depends On**: `LFX-036`, `LFX-043`
+- **Scope**: `mobile`, `infra` | **Depends On**: `LFX-036`, `LFX-044`, `LFX-047`
 - **Deliverables**:
   - **Android (Google Play Store)**: Configure release keystore signing (`release.keystore` via encrypted CI secrets), ProGuard/R8 shrinking rules, Android App Bundle (`.aab`) build pipeline, Play Console internal/closed/production track deployment via Fastlane `supply` / GitHub Actions, store listing copy, screenshots, privacy policy & camera/network permission declarations.
   - **iOS (Apple App Store)**: Configure App Store Connect bundle ID (`com.locaflix.mobile`), automatic signing / Fastlane `match`, TestFlight & App Store submission workflow, privacy manifest (`PrivacyInfo.xcprivacy`), `NSLocalNetworkUsageDescription` + `_locaflix._tcp` Bonjour App Review notes, and store screenshots.
 - **Required Tests**:
   - **Integration / Release Verification**: Release config & Fastlane lane validation, signed `.aab`/`.ipa` build dry-run checks, and store metadata/manifest schema tests
-- **Commit**: `[LFX-044] feat(mobile): configure Google Play and Apple App Store release pipelines and metadata`
+- **Commit**: `[LFX-048] feat(mobile): configure Google Play and Apple App Store release pipelines and metadata`
 
-#### `LFX-045` — Release Living-Room TV Apps (`apps/tv`) to Google Play (Android TV) & Apple App Store (tvOS)
+#### `LFX-049` — Release Living-Room TV Apps (`apps/tv`) to Google Play (Android TV) & Apple App Store (tvOS)
 - **Status**: `[ ]`
-- **Scope**: `tv`, `infra` | **Depends On**: `LFX-040`, `LFX-044`
+- **Scope**: `tv`, `infra` | **Depends On**: `LFX-040`, `LFX-048`
 - **Deliverables**:
   - **Android TV (Google Play TV Track)**: Configure Android TV Leanback manifest flags (`android.software.leanback`, `android.hardware.touchscreen=false`), 320×180 xhdpi TV banner, 10-foot screenshots, D-pad-only review checklist, and signed `.aab` upload workflow for the Android TV Play Store track.
   - **Apple TV (`tvOS` App Store)**: Configure `tvOS` bundle ID (`com.locaflix.tv`), Top Shelf & parallax layered app icon assets, Siri Remote navigation compliance checklist, `PrivacyInfo.xcprivacy`, and TestFlight / tvOS App Store Connect release workflow.
 - **Required Tests**:
   - **Integration / Release Verification**: TV manifest/Leanback & tvOS Info.plist compliance validation tests and Fastlane release lane dry-run checks
-- **Commit**: `[LFX-045] feat(tv): configure Android TV and Apple TV (tvOS) official store release pipelines`
+- **Commit**: `[LFX-049] feat(tv): configure Android TV and Apple TV (tvOS) official store release pipelines`
 
 ---
 
-### Phase 11: Server CLI & Package Manager Distribution (Homebrew, `apt-get` & `wget`)
+### Phase 12: Server CLI & Package Manager Distribution (Homebrew, `apt-get` & `wget`)
 
 > Note: Locaflix Server is self-hosted infrastructure and is intentionally distributed via developer/sysadmin package managers (`brew`, `apt-get`, `wget`, Docker) rather than desktop App Store / Microsoft Store channels.
 
-#### `LFX-046` — Publish Locaflix Server to Homebrew Tap (`brew install` & `brew services`)
+#### `LFX-050` — Publish Locaflix Server to Homebrew Tap (`brew install` & `brew services`)
 - **Status**: `[ ]`
-- **Scope**: `infra`, `server` | **Depends On**: `LFX-043`
+- **Scope**: `infra`, `server` | **Depends On**: `LFX-047`
 - **Deliverables**:
   - Author Homebrew Formula (`packaging/homebrew/locaflix-server.rb`) declaring dependencies (`openjdk@25`, `ffmpeg`), wrapper launcher CLI (`locaflix-server`), default config directory (`etc/locaflix`), data directory (`var/locaflix`), and `service` stanza for `brew services start locaflix-server`.
   - Add GitHub Actions release automation updating the `homebrew-locaflix` tap formula URL and SHA-256 digest automatically on every tagged GitHub Release (`v*.*.*`).
 - **Required Tests**:
   - **Integration**: `brew audit --strict` / Ruby syntax & formula validation check in CI + formula test block (`locaflix-server --version` / health check)
-- **Commit**: `[LFX-046] feat(infra): add Homebrew tap formula and automated release publishing for locaflix-server`
+- **Commit**: `[LFX-050] feat(infra): add Homebrew tap formula and automated release publishing for locaflix-server`
 
-#### `LFX-047` — Build Signed Debian/Ubuntu `.deb` Package & APT Repository (`apt-get install`)
+#### `LFX-051` — Build Signed Debian/Ubuntu `.deb` Package & APT Repository (`apt-get install`)
 - **Status**: `[ ]`
-- **Scope**: `infra`, `server` | **Depends On**: `LFX-043`
+- **Scope**: `infra`, `server` | **Depends On**: `LFX-047`
 - **Deliverables**:
   - Build `.deb` packaging script/definition (`packaging/deb/`, e.g., via `nfpm` or `dpkg-deb`) installing the Spring Boot fat JAR + bundled web client under `/opt/locaflix/`, launcher `/usr/bin/locaflix-server`, config `/etc/locaflix/application.yml`, dedicated unprivileged `locaflix` system user, and `systemd` unit `/lib/systemd/system/locaflix.service` (`Depends: ffmpeg`).
   - Automate GPG-signed APT repository metadata generation (`Packages.gz`, `Release`, `InRelease`) published via GitHub Pages / Releases so Debian & Ubuntu hosts can install via `apt-get update && sudo apt-get install locaflix-server`.
 - **Required Tests**:
   - **Integration**: Automated Ubuntu container `.deb` install, `dpkg --info` / `lintian` verification, and service startup `/api/v1/health` probe test
-- **Commit**: `[LFX-047] feat(infra): add Debian/Ubuntu .deb package, systemd service, and signed APT repo workflow`
+- **Commit**: `[LFX-051] feat(infra): add Debian/Ubuntu .deb package, systemd service, and signed APT repo workflow`
 
-#### `LFX-048` — Publish Direct `wget` Standalone Release Bundles & Verified One-Line Installer
+#### `LFX-052` — Publish Direct `wget` Standalone Release Bundles & Verified One-Line Installer
 - **Status**: `[ ]`
-- **Scope**: `infra`, `server` | **Depends On**: `LFX-043`
+- **Scope**: `infra`, `server` | **Depends On**: `LFX-047`
 - **Deliverables**:
   - Configure GitHub Release workflow publishing versioned standalone archives (`locaflix-server-<version>-linux-amd64.tar.gz`, `linux-arm64.tar.gz`, `macos-arm64.tar.gz`, `windows-amd64.zip`) with bundled web assets and `SHA256SUMS.txt`.
   - Author POSIX-compliant one-line installer script (`packaging/scripts/install.sh`) supporting `wget -qO- https://github.com/carmital/locaflix/releases/latest/download/install.sh | sh`: verifies SHA-256 checksum, checks Java 25 + FFmpeg availability, installs to `/usr/local/lib/locaflix`, and optionally configures `systemd` / `launchd`.
 - **Required Tests**:
   - **Unit / Integration**: `shellcheck` lint validation + isolated temp-dir installer test verifying download extraction, SHA-256 verification, and tamper rejection
-- **Commit**: `[LFX-048] feat(infra): add standalone wget release bundles, checksums, and verified installer script`
+- **Commit**: `[LFX-052] feat(infra): add standalone wget release bundles, checksums, and verified installer script`
