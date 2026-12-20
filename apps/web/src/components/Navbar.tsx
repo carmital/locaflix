@@ -133,13 +133,13 @@ export function Navbar({
             {connectionMode === 'LAN' && (
               <>
                 <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>⚡ LAN Direct</span>
+                <span>LAN Direct</span>
               </>
             )}
             {connectionMode === 'WAN' && (
               <>
                 <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>🌐 WAN Tunnel</span>
+                <span>WAN Tunnel</span>
               </>
             )}
             {connectionMode === 'PROBING' && <span>Probing…</span>}
