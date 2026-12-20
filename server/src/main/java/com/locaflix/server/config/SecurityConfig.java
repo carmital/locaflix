@@ -1,5 +1,7 @@
 package com.locaflix.server.config;
 
+import com.locaflix.server.controller.LocaflixHeaders;
+import com.locaflix.server.security.CorsPnaFilter;
 import com.locaflix.server.security.JwtAuthenticationFilter;
 import com.locaflix.server.security.JwtTokenProvider;
 import com.locaflix.server.security.LoginRateLimitFilter;
@@ -11,10 +13,12 @@ import java.io.IOException;
 import java.net.URI;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -27,12 +31,18 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+
+    private static final long CORS_MAX_AGE_SECONDS = 3600L;
 
     private final LocaflixSecurityProperties securityProperties;
     private final JwtTokenProvider jwtTokenProvider;
@@ -59,12 +69,47 @@ public class SecurityConfig {
     }
 
     @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        final CorsConfiguration configuration = new CorsConfiguration();
+        if (!securityProperties.allowedOrigins().isEmpty()) {
+            configuration.setAllowedOrigins(securityProperties.allowedOrigins());
+        }
+        if (!securityProperties.allowedOriginPatterns().isEmpty()) {
+            configuration.setAllowedOriginPatterns(securityProperties.allowedOriginPatterns());
+        }
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of(
+                HttpHeaders.AUTHORIZATION,
+                HttpHeaders.CONTENT_TYPE,
+                HttpHeaders.RANGE,
+                LocaflixHeaders.HEADER_CLIENT_PLATFORM,
+                LocaflixHeaders.HEADER_NETWORK_MODE,
+                LocaflixHeaders.HEADER_USER_ID,
+                CorsPnaFilter.HEADER_REQUEST_PRIVATE_NETWORK));
+        configuration.setExposedHeaders(List.of(
+                HttpHeaders.ACCEPT_RANGES,
+                HttpHeaders.CONTENT_RANGE,
+                HttpHeaders.CONTENT_LENGTH,
+                HttpHeaders.RETRY_AFTER));
+        configuration.setAllowCredentials(true);
+        configuration.setMaxAge(CORS_MAX_AGE_SECONDS);
+
+        final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(
             final HttpSecurity http,
-            final LoginRateLimitFilter loginRateLimitFilter) throws Exception {
+            final LoginRateLimitFilter loginRateLimitFilter,
+            final CorsConfigurationSource corsConfigurationSource) throws Exception {
+        final CorsPnaFilter corsPnaFilter = new CorsPnaFilter();
         final JwtAuthenticationFilter jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtTokenProvider);
         final StreamTokenAuthenticationFilter streamTokenFilter = new StreamTokenAuthenticationFilter(streamTokenService);
+
         return http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -80,6 +125,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/device-poll").permitAll()
                         .requestMatchers("/api/v1/**").authenticated()
                         .anyRequest().permitAll())
+                .addFilterBefore(corsPnaFilter, CorsFilter.class)
                 .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(streamTokenFilter, UsernamePasswordAuthenticationFilter.class)

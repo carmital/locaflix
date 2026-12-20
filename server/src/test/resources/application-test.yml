@@ -50,3 +50,7 @@ locaflix:
       - http://192.168.*.*:*
       - http://10.*.*.*:*
       - https://*.locaflix.test
+  network:
+    mdns-enabled: false
+    mdns-service-type: _locaflix._tcp.local.
+    mdns-service-name: LocaflixTest

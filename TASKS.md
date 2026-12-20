@@ -67,7 +67,7 @@ flowchart LR
 | **LFX-011** | `[x]` | Phase 1 | `server` | Build cross-device `PlaybackService` & `PlaybackController` (`/playback/progress`) |
 | **LFX-012** | `[x]` | Phase 2 | `server` | Implement Spring Security 7.x stateless JWT authentication & login rate limiting |
 | **LFX-013** | `[x]` | Phase 2 | `server` | Implement HMAC-signed `StreamTokenService` for native `<video>`, `AVPlayer` & `ExoPlayer` |
-| **LFX-014** | `[ ]` | Phase 2 | `server` | Implement dual-origin CORS, Private Network Access (`PNA`) filter & JmDNS broadcaster |
+| **LFX-014** | `[x]` | Phase 2 | `server` | Implement dual-origin CORS, Private Network Access (`PNA`) filter & JmDNS broadcaster |
 | **LFX-015** | `[ ]` | Phase 2 | `server` | Implement TV 10-foot QR / 6-digit PIN `DevicePairingService` & endpoints |
 | **LFX-016** | `[ ]` | Phase 3 | `server` | Build `TranscodingService` supervisor (`-c:v copy` fMP4 Remux, GPU HLS & `-ss` seek) |
 | **LFX-017** | `[ ]` | Phase 3 | `server` | Build `HlsController` serving virtual VOD `.m3u8`, `init.mp4`, and `.ts`/`.m4s` segments |
@@ -258,7 +258,7 @@ flowchart LR
 - **Commit**: `[LFX-013] feat(server): add HMAC-signed stream tokens for native video and track elements`
 
 #### `LFX-014` — Implement Dual-Origin CORS, Private Network Access (`PNA`) & JmDNS Broadcaster
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-012`
 - **Deliverables**:
   - Implement `CorsPnaFilter` permitting configured localhost, RFC1918 LAN subnets (`192.168.*.*`, `10.*.*.*`, `172.16-31.*.*`), and remote WAN HTTPS origins, and injecting `Access-Control-Allow-Private-Network: true` on preflight `OPTIONS` requests.

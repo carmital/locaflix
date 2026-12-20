@@ -56,3 +56,7 @@ locaflix:
       - http://10.*.*.*:*
       - http://172.16.*.*:*
       - https://*.locaflix.local
+  network:
+    mdns-enabled: ${LOCAFLIX_MDNS_ENABLED:true}
+    mdns-service-type: _locaflix._tcp.local.
+    mdns-service-name: Locaflix
