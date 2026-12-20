@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.locaflix.server.config.LocaflixAppProperties;
+import com.locaflix.server.config.SecurityConfig;
 import com.locaflix.server.controller.HealthController;
 import com.locaflix.server.exception.GlobalExceptionHandler;
 import java.time.Clock;
@@ -15,14 +16,21 @@ import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(controllers = HealthController.class)
+@WebMvcTest(
+        controllers = HealthController.class,
+        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = SecurityConfig.class)
+)
+@AutoConfigureMockMvc(addFilters = false)
 @Import({GlobalExceptionHandler.class, HealthControllerSliceTest.SliceTestConfig.class})
 class HealthControllerSliceTest {
 

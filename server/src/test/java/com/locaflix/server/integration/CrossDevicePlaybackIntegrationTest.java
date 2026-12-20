@@ -18,6 +18,7 @@ import com.locaflix.server.repository.MediaItemRepository;
 import com.locaflix.server.repository.SeasonRepository;
 import com.locaflix.server.repository.SeriesRepository;
 import com.locaflix.server.repository.UserRepository;
+import com.locaflix.server.security.JwtTokenProvider;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -62,6 +64,9 @@ class CrossDevicePlaybackIntegrationTest {
     @Autowired
     private MediaItemRepository mediaItemRepository;
 
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
+
     @Test
     void shouldSyncResumeAcrossAppleTvIosAndAndroidTvAndAutoPromoteNextEpisode_whenEpisodeCompleted() {
         // Given
@@ -72,7 +77,11 @@ class CrossDevicePlaybackIntegrationTest {
         final MediaItem ep1 = mediaItemRepository.save(createHevcMkvEpisode("Good News About Hell", "/media/s01e01.mkv", season1, 1));
         final MediaItem ep2 = mediaItemRepository.save(createHevcMkvEpisode("Half Loop", "/media/s01e02.mkv", season1, 2));
 
-        final RestClient client = RestClient.builder().baseUrl("http://localhost:" + port).build();
+        final String bearerToken = "Bearer " + jwtTokenProvider.generateAccessToken(user);
+        final RestClient client = RestClient.builder()
+                .baseUrl("http://localhost:" + port)
+                .defaultHeader(HttpHeaders.AUTHORIZATION, bearerToken)
+                .build();
 
         // When 1: Pause Episode 1 at 40% on Apple TV
         final PlaybackProgressDto midProgress = client.post()

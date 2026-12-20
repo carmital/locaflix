@@ -2,10 +2,15 @@ package com.locaflix.server.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.locaflix.server.domain.User;
 import com.locaflix.server.dto.HealthStatusResponse;
+import com.locaflix.server.repository.UserRepository;
+import com.locaflix.server.security.JwtTokenProvider;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -19,6 +24,12 @@ class LocaflixApplicationIntegrationTest {
 
     @LocalServerPort
     private int port;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
 
     @Test
     void shouldServeHealthProbeOnJava25VirtualThread_whenServerIsRunning() {
@@ -45,8 +56,11 @@ class LocaflixApplicationIntegrationTest {
     @Test
     void shouldReturnRfc9457ProblemDetail_whenRequestingNonExistentEndpoint() {
         // Given
+        final User admin = userRepository.findByUsername("admin").orElseThrow();
+        final String bearer = "Bearer " + jwtTokenProvider.generateAccessToken(admin);
         final RestClient client = RestClient.builder()
                 .baseUrl("http://localhost:" + port)
+                .defaultHeader(HttpHeaders.AUTHORIZATION, bearer)
                 .build();
 
         // When

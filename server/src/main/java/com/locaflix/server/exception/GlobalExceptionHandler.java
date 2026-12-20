@@ -28,6 +28,14 @@ public class GlobalExceptionHandler {
 
     private final Clock clock;
 
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentials(
+            final InvalidCredentialsException ex,
+            final HttpServletRequest request) {
+        log.debug("Authentication failed at path={}: {}", request.getRequestURI(), ex.getMessage());
+        return buildProblemDetail(HttpStatus.UNAUTHORIZED, "Unauthorized", ex.getMessage(), "unauthorized", request);
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleResourceNotFound(
             final ResourceNotFoundException ex,

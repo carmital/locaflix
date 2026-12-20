@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.locaflix.server.domain.MediaItem;
 import com.locaflix.server.domain.MediaType;
+import com.locaflix.server.domain.User;
 import com.locaflix.server.repository.MediaItemRepository;
+import com.locaflix.server.repository.UserRepository;
+import com.locaflix.server.security.JwtTokenProvider;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,6 +52,12 @@ class DirectPlayStreamingIntegrationTest {
     @Autowired
     private MediaItemRepository mediaItemRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
+
     @Test
     void shouldStream10MbFileAcross4MbHttp206ChunksWithExactSha256Integrity_whenDirectPlaying() throws Exception {
         // Given
@@ -69,8 +78,12 @@ class DirectPlayStreamingIntegrationTest {
         item.setBitrateBps(12_000_000L);
         final MediaItem saved = mediaItemRepository.saveAndFlush(item);
 
+        final User admin = userRepository.findByUsername("admin").orElseThrow();
+        final String bearerToken = "Bearer " + jwtTokenProvider.generateAccessToken(admin);
+
         final RestClient client = RestClient.builder()
                 .baseUrl("http://localhost:" + port)
+                .defaultHeader(HttpHeaders.AUTHORIZATION, bearerToken)
                 .build();
 
         // When: fetch sequentially across 4 MB chunks (4MB + 4MB + 2MB = 10MB)

@@ -36,3 +36,23 @@ locaflix:
     scan-batch-size: 50
     tmdb-api-key: ${TMDB_API_KEY:}
     tmdb-base-url: https://api.themoviedb.org/3
+  security:
+    jwt-secret: ${LOCAFLIX_JWT_SECRET:locaflix-dev-secret-key-must-be-at-least-32-bytes-long}
+    jwt-expiration-seconds: 3600
+    refresh-expiration-seconds: 604800
+    stream-token-expiration-seconds: 14400
+    login-rate-limit-max-attempts: 10
+    login-rate-limit-window-seconds: 60
+    bootstrap-admin-username: ${LOCAFLIX_ADMIN_USERNAME:admin}
+    bootstrap-admin-password: ${LOCAFLIX_ADMIN_PASSWORD:locaflix-admin}
+    bootstrap-admin-display-name: ${LOCAFLIX_ADMIN_DISPLAY_NAME:Locaflix Admin}
+    local-server-url: ${LOCAFLIX_LOCAL_URL:http://localhost:8080}
+    remote-server-url: ${LOCAFLIX_REMOTE_URL:https://stream.locaflix.local}
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+    allowed-origin-patterns:
+      - http://192.168.*.*:*
+      - http://10.*.*.*:*
+      - http://172.16.*.*:*
+      - https://*.locaflix.local

@@ -9,6 +9,7 @@ import com.locaflix.server.domain.MediaType;
 import com.locaflix.server.domain.Season;
 import com.locaflix.server.domain.Series;
 import com.locaflix.server.domain.StreamingMode;
+import com.locaflix.server.domain.User;
 import com.locaflix.server.dto.CatalogSectionsResponse;
 import com.locaflix.server.dto.LibraryScanResponse;
 import com.locaflix.server.dto.MediaItemDto;
@@ -16,6 +17,8 @@ import com.locaflix.server.dto.SeriesDetailDto;
 import com.locaflix.server.repository.MediaItemRepository;
 import com.locaflix.server.repository.SeasonRepository;
 import com.locaflix.server.repository.SeriesRepository;
+import com.locaflix.server.repository.UserRepository;
+import com.locaflix.server.security.JwtTokenProvider;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -23,6 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
@@ -57,6 +61,12 @@ class CatalogIntegrationTest {
 
     @Autowired
     private SeasonRepository seasonRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
 
     @Test
     void shouldAdaptStreamingDecisionPerClientPlatformAcrossCatalogAndSeriesEndpoints_whenQueryingLiveApi() {
@@ -94,7 +104,12 @@ class CatalogIntegrationTest {
         episode.setEpisodeNumber(1);
         mediaItemRepository.saveAndFlush(episode);
 
-        final RestClient client = RestClient.builder().baseUrl("http://localhost:" + port).build();
+        final User admin = userRepository.findByUsername("admin").orElseThrow();
+        final String bearerToken = "Bearer " + jwtTokenProvider.generateAccessToken(admin);
+        final RestClient client = RestClient.builder()
+                .baseUrl("http://localhost:" + port)
+                .defaultHeader(HttpHeaders.AUTHORIZATION, bearerToken)
+                .build();
 
         // When
         final MediaItemDto androidTvDto = client.get()

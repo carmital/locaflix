@@ -5,11 +5,13 @@ import com.locaflix.server.dto.CatalogSectionsResponse;
 import com.locaflix.server.dto.LibraryScanResponse;
 import com.locaflix.server.dto.MediaItemDto;
 import com.locaflix.server.dto.SeriesDetailDto;
+import com.locaflix.server.security.LocaflixUserPrincipal;
 import com.locaflix.server.service.CatalogService;
 import com.locaflix.server.service.FolderScannerService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,10 +35,12 @@ public class LibraryController {
             @RequestParam(value = "genre", required = false) final String genre,
             @RequestHeader(value = LocaflixHeaders.HEADER_CLIENT_PLATFORM, required = false) final String platformHeader,
             @RequestHeader(value = LocaflixHeaders.HEADER_NETWORK_MODE, required = false) final String networkModeHeader,
-            @RequestHeader(value = LocaflixHeaders.HEADER_USER_ID, required = false) final Long userId) {
+            @RequestHeader(value = LocaflixHeaders.HEADER_USER_ID, required = false) final Long headerUserId,
+            @AuthenticationPrincipal final LocaflixUserPrincipal principal) {
         final ClientPlatform platform = ClientPlatform.fromHeader(platformHeader);
         final boolean isLan = LocaflixHeaders.isLanNetworkMode(networkModeHeader);
-        return ResponseEntity.ok(catalogService.getCatalogSections(userId, search, genre, platform, isLan));
+        final Long resolvedUserId = principal != null ? principal.userId() : headerUserId;
+        return ResponseEntity.ok(catalogService.getCatalogSections(resolvedUserId, search, genre, platform, isLan));
     }
 
     @PostMapping("/library/scan")
@@ -51,10 +55,12 @@ public class LibraryController {
             @PathVariable("id") final Long id,
             @RequestHeader(value = LocaflixHeaders.HEADER_CLIENT_PLATFORM, required = false) final String platformHeader,
             @RequestHeader(value = LocaflixHeaders.HEADER_NETWORK_MODE, required = false) final String networkModeHeader,
-            @RequestHeader(value = LocaflixHeaders.HEADER_USER_ID, required = false) final Long userId) {
+            @RequestHeader(value = LocaflixHeaders.HEADER_USER_ID, required = false) final Long headerUserId,
+            @AuthenticationPrincipal final LocaflixUserPrincipal principal) {
         final ClientPlatform platform = ClientPlatform.fromHeader(platformHeader);
         final boolean isLan = LocaflixHeaders.isLanNetworkMode(networkModeHeader);
-        return ResponseEntity.ok(catalogService.getMediaDetail(id, userId, platform, isLan));
+        final Long resolvedUserId = principal != null ? principal.userId() : headerUserId;
+        return ResponseEntity.ok(catalogService.getMediaDetail(id, resolvedUserId, platform, isLan));
     }
 
     @GetMapping("/series/{id}")
@@ -62,9 +68,11 @@ public class LibraryController {
             @PathVariable("id") final Long id,
             @RequestHeader(value = LocaflixHeaders.HEADER_CLIENT_PLATFORM, required = false) final String platformHeader,
             @RequestHeader(value = LocaflixHeaders.HEADER_NETWORK_MODE, required = false) final String networkModeHeader,
-            @RequestHeader(value = LocaflixHeaders.HEADER_USER_ID, required = false) final Long userId) {
+            @RequestHeader(value = LocaflixHeaders.HEADER_USER_ID, required = false) final Long headerUserId,
+            @AuthenticationPrincipal final LocaflixUserPrincipal principal) {
         final ClientPlatform platform = ClientPlatform.fromHeader(platformHeader);
         final boolean isLan = LocaflixHeaders.isLanNetworkMode(networkModeHeader);
-        return ResponseEntity.ok(catalogService.getSeriesDetail(id, userId, platform, isLan));
+        final Long resolvedUserId = principal != null ? principal.userId() : headerUserId;
+        return ResponseEntity.ok(catalogService.getSeriesDetail(id, resolvedUserId, platform, isLan));
     }
 }

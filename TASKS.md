@@ -65,7 +65,7 @@ flowchart LR
 | **LFX-009** | `[x]` | Phase 1 | `server` | Build `MediaStreamController` with 4 MB `ResourceRegion` HTTP 206 Direct Play |
 | **LFX-010** | `[x]` | Phase 1 | `server` | Build `CatalogService` & `LibraryController` (`/sections`, `/scan`, `/media/{id}`) |
 | **LFX-011** | `[x]` | Phase 1 | `server` | Build cross-device `PlaybackService` & `PlaybackController` (`/playback/progress`) |
-| **LFX-012** | `[ ]` | Phase 2 | `server` | Implement Spring Security 7.x stateless JWT authentication & login rate limiting |
+| **LFX-012** | `[x]` | Phase 2 | `server` | Implement Spring Security 7.x stateless JWT authentication & login rate limiting |
 | **LFX-013** | `[ ]` | Phase 2 | `server` | Implement HMAC-signed `StreamTokenService` for native `<video>`, `AVPlayer` & `ExoPlayer` |
 | **LFX-014** | `[ ]` | Phase 2 | `server` | Implement dual-origin CORS, Private Network Access (`PNA`) filter & JmDNS broadcaster |
 | **LFX-015** | `[ ]` | Phase 2 | `server` | Implement TV 10-foot QR / 6-digit PIN `DevicePairingService` & endpoints |
@@ -235,7 +235,7 @@ flowchart LR
 ### Phase 2: Security, Stream Tokens, TV Pairing & Local Discovery
 
 #### `LFX-012` — Implement Spring Security 7.x Stateless JWT Auth & Rate Limiting
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-005`
 - **Deliverables**:
   - Implement `JwtTokenProvider`, `JwtAuthenticationFilter`, `LoginRateLimitFilter` (sliding window per IP), `AuthService`, and `AuthController` (`POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `GET /api/v1/auth/me`).
