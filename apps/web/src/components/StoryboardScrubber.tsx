@@ -58,14 +58,17 @@ export function StoryboardScrubber({
     return apiClient.buildStoryboardImageUrl(mediaId, streamToken);
   }, [apiClient, mediaId, streamToken]);
 
+  const effectiveDuration =
+    duration > 0 ? duration : (cues[cues.length - 1]?.endSeconds ?? 0);
+
   function handleMouseMove(event: MouseEvent<HTMLDivElement>): void {
     const rect = trackRef.current?.getBoundingClientRect();
-    if (!rect || rect.width <= 0 || duration <= 0) {
+    if (!rect || rect.width <= 0 || effectiveDuration <= 0) {
       return;
     }
     const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
     setHoverState({
-      timeSeconds: ratio * duration,
+      timeSeconds: ratio * effectiveDuration,
       percent: ratio * 100,
     });
   }

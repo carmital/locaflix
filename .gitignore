@@ -68,6 +68,7 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+e2e/.runtime/
 
 # Environment & Secrets
 .env

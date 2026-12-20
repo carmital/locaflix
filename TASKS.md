@@ -82,7 +82,7 @@ flowchart LR
 | **LFX-026** | `[x]` | Phase 5 | `web` | Build `MediaDetailModal` (stream specs, episodes) & `PairTvModal` (6-digit TV approval) |
 | **LFX-027** | `[x]` | Phase 5 | `web` | Build `VideoPlayerModal` (`<video>` Direct Play + `Hls.js`, keyboard shortcuts, quality) |
 | **LFX-028** | `[x]` | Phase 5 | `web` | Build `StoryboardScrubber` hover preview thumbnails & dynamic WebVTT subtitle switcher |
-| **LFX-029** | `[ ]` | Phase 5 | `e2e` | Build Playwright full-stack E2E suite for Web + Server (`e2e/web`) |
+| **LFX-029** | `[x]` | Phase 5 | `e2e` | Build Playwright full-stack E2E suite for Web + Server (`e2e/web`) |
 | **LFX-030** | `[ ]` | Phase 6 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
 | **LFX-031** | `[ ]` | Phase 6 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
 | **LFX-032** | `[ ]` | Phase 6 | `mobile` | Build `MobilePlayerScreen` (`AVPlayer`/`ExoPlayer`, gestures, PiP, AirPlay & heartbeats) |
@@ -438,7 +438,7 @@ flowchart LR
 - **Commit**: `[LFX-028] feat(web): add WebVTT storyboard hover scrubber and dynamic subtitle selector`
 
 #### `LFX-029` — Build Playwright Full-Stack E2E Suite for Web + Server (`e2e/web`)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `e2e` | **Depends On**: `LFX-019`, `LFX-028`
 - **Deliverables**:
   - Configure `e2e/playwright.config.ts` with automated test fixture generation (generating valid lightweight H.264 MP4 and HEVC MKV sample videos + `.srt` files) and live Spring Boot + Vite server startup.

@@ -53,6 +53,10 @@ public class PlaybackService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
         final MediaItem mediaItem = mediaItemRepository.findDetailedById(request.mediaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Media item not found: " + request.mediaId()));
+        if (mediaItem.getDurationSeconds() <= 0.0) {
+            mediaItem.setDurationSeconds(request.durationSeconds());
+            mediaItemRepository.save(mediaItem);
+        }
 
         final double clampedPosition = Math.max(0.0, Math.min(request.positionSeconds(), request.durationSeconds()));
         final double ratio = clampedPosition / request.durationSeconds();
