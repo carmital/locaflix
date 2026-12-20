@@ -73,7 +73,7 @@ flowchart LR
 | **LFX-017** | `[x]` | Phase 3 | `server` | Build `HlsController` serving virtual VOD `.m3u8`, `init.mp4`, and `.ts`/`.m4s` segments |
 | **LFX-018** | `[x]` | Phase 3 | `server` | Implement `SubtitleService` & `SubtitleController` (SRT & embedded MKV -> WebVTT) |
 | **LFX-019** | `[x]` | Phase 3 | `server` | Implement `ArtworkService` & `StoryboardService` (posters, backdrops & VTT scrub sprites) |
-| **LFX-020** | `[ ]` | Phase 4 | `core-sdk` | Scaffold `packages/core-sdk` with TypeScript DTOs & 5-platform capability profiles |
+| **LFX-020** | `[x]` | Phase 4 | `core-sdk` | Scaffold `packages/core-sdk` with TypeScript DTOs & 5-platform capability profiles |
 | **LFX-021** | `[ ]` | Phase 4 | `core-sdk` | Implement hybrid mDNS + HTTP probe `connectionManager.ts` & typed `LocaflixApiClient` |
 | **LFX-022** | `[ ]` | Phase 4 | `core-sdk` | Implement shared Zustand stores & TanStack Query hooks (Catalog, Heartbeat, TV Pairing) |
 | **LFX-023** | `[ ]` | Phase 4 | `core-sdk` | Implement WebVTT `#xywh` storyboard parser & timecode/badge formatters |
@@ -340,7 +340,7 @@ flowchart LR
 ### Phase 4: Shared TypeScript Core SDK (`packages/core-sdk`)
 
 #### `LFX-020` — Scaffold `packages/core-sdk` with TypeScript DTOs & Client Capability Profiles
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `core-sdk` | **Depends On**: `LFX-001`
 - **Deliverables**:
   - Initialize `packages/core-sdk` (`@locaflix/core-sdk`) with TypeScript strict mode and Vitest.

@@ -28,7 +28,7 @@ data/
 *.sqlite3
 scratch/
 *.m3u8
-*.ts
+segment_*.ts
 *.m4s
 
 # Local Media Storage
