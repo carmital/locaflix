@@ -131,4 +131,36 @@ class CatalogServiceTest {
         assertThat(dto.posterUrl()).isEqualTo("/api/v1/media/5/artwork/poster");
         assertThat(dto.backdropUrl()).isEqualTo("https://image.tmdb.org/t/p/original/backdrop.jpg");
     }
+
+    @Test
+    void shouldPreferFeatureMovieWithOverviewOverEpisode_whenNoFeaturedHeroFlagIsSet() {
+        // Given: an episode appears first, followed by a 1080p movie with overview
+        final MediaItem episode = new MediaItem();
+        episode.setId(21L);
+        episode.setMediaType(MediaType.EPISODE);
+        episode.setTitle("Half Loop");
+        episode.setFilePath("/media/s01e02.mkv");
+        episode.setHeight(2160);
+
+        final MediaItem movie = new MediaItem();
+        movie.setId(22L);
+        movie.setMediaType(MediaType.MOVIE);
+        movie.setTitle("Big Buck Bunny");
+        movie.setOverview("A giant rabbit takes on three rodents.");
+        movie.setFilePath("/media/bbb.mp4");
+        movie.setHeight(1080);
+
+        final StreamingDecision directPlay = new StreamingDecision.DirectPlay("video/mp4", 4_194_304L);
+        when(mediaItemRepository.searchWithDetails(null, null)).thenReturn(List.of(episode, movie));
+        when(streamingDecisionService.evaluate(any(), eq(ClientPlatform.WEB), eq(true))).thenReturn(directPlay);
+        when(streamingDecisionService.resolveStreamUrl(any(), eq(directPlay))).thenReturn("/api/v1/media/22/stream");
+
+        // When
+        final CatalogSectionsResponse sections =
+                catalogService.getCatalogSections(null, null, null, ClientPlatform.WEB, true);
+
+        // Then
+        assertThat(sections.featuredHero()).isNotNull();
+        assertThat(sections.featuredHero().title()).isEqualTo("Big Buck Bunny");
+    }
 }

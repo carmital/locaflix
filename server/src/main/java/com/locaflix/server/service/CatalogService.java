@@ -136,7 +136,29 @@ public class CatalogService {
                 return toDto(item, progressByMediaId.get(item.getId()), platform, isLan);
             }
         }
+        // Prefer a feature movie with an overview & highest resolution over an arbitrary episode
+        MediaItem bestMovie = null;
+        for (final MediaItem item : matchingItems) {
+            if (item.getMediaType() != MediaType.MOVIE) {
+                continue;
+            }
+            if (bestMovie == null || isBetterHeroCandidate(item, bestMovie)) {
+                bestMovie = item;
+            }
+        }
+        if (bestMovie != null) {
+            return toDto(bestMovie, progressByMediaId.get(bestMovie.getId()), platform, isLan);
+        }
         return allDtos.isEmpty() ? null : allDtos.getFirst();
+    }
+
+    private static boolean isBetterHeroCandidate(final MediaItem candidate, final MediaItem current) {
+        final boolean candidateHasOverview = candidate.getOverview() != null && !candidate.getOverview().isBlank();
+        final boolean currentHasOverview = current.getOverview() != null && !current.getOverview().isBlank();
+        if (candidateHasOverview != currentHasOverview) {
+            return candidateHasOverview;
+        }
+        return candidate.getHeight() > current.getHeight();
     }
 
     private List<MediaItemDto> resolveContinueWatching(
