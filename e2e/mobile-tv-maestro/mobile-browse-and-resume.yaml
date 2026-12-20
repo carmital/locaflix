@@ -1,0 +1,43 @@
+appId: com.locaflix.mobile
+name: Mobile Browse, Direct Play, Double-Tap Seek & Continue Watching Resume
+---
+- launchApp:
+    clearState: true
+
+# 1. Authenticate against LAN/mDNS discovered server
+- assertVisible: "LOCAFLIX"
+- tapOn:
+    id: "mobile-login-username"
+- inputText: "admin"
+- tapOn:
+    id: "mobile-login-password"
+- inputText: "locaflix-admin"
+- tapOn:
+    id: "mobile-login-submit"
+
+# 2. Verify LAN Direct badge & Featured Hero on MobileHomeScreen
+- assertVisible:
+    id: "mobile-network-badge"
+- assertVisible:
+    id: "mobile-hero-card"
+
+# 3. Open details, launch player, double-tap seek forward & close
+- tapOn:
+    id: "mobile-hero-details"
+- assertVisible:
+    id: "mobile-detail-mode-badge"
+- tapOn:
+    id: "mobile-detail-play"
+- assertVisible:
+    id: "mobile-rn-video"
+- doubleTapOn:
+    id: "mobile-player-double-tap-right"
+- assertVisible: "+10s"
+- tapOn:
+    id: "mobile-player-close"
+
+# 4. Pull to refresh & verify Continue Watching rail displays resume progress
+- tapOn:
+    id: "mobile-home-refresh"
+- assertVisible:
+    id: "mobile-rail-continue-watching"

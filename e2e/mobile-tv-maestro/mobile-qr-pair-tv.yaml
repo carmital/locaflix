@@ -1,0 +1,35 @@
+appId: com.locaflix.mobile
+name: Mobile QR / 6-Digit PIN TV Device Pairing Approval
+---
+- launchApp:
+    clearState: true
+
+# 1. Sign in as household member
+- tapOn:
+    id: "mobile-login-username"
+- inputText: "admin"
+- tapOn:
+    id: "mobile-login-password"
+- inputText: "locaflix-admin"
+- tapOn:
+    id: "mobile-login-submit"
+
+# 2. Open Pair TV screen from MobileHomeScreen header
+- assertVisible:
+    id: "mobile-open-pair-tv"
+- tapOn:
+    id: "mobile-open-pair-tv"
+
+# 3. Enter 6-digit PIN displayed on Apple TV / Android TV and approve
+- assertVisible:
+    id: "mobile-pair-pin-input"
+- tapOn:
+    id: "mobile-pair-pin-input"
+- inputText: "${TV_PAIRING_CODE}"
+- tapOn:
+    id: "mobile-pair-submit"
+
+# 4. Confirm paired TV device confirmation banner appears
+- assertVisible:
+    id: "mobile-pair-success"
+- assertVisible: "TV Paired Successfully"

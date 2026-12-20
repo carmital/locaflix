@@ -91,7 +91,7 @@ flowchart LR
 | **LFX-033** | `[x]` | Phase 7 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
 | **LFX-034** | `[x]` | Phase 7 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
 | **LFX-035** | `[x]` | Phase 7 | `mobile` | Build `MobilePlayerScreen` (`AVPlayer`/`ExoPlayer`, gestures, PiP, AirPlay & heartbeats) |
-| **LFX-036** | `[ ]` | Phase 7 | `mobile` | Build `QrPairScannerScreen` for instant TV login & Mobile Maestro E2E flows |
+| **LFX-036** | `[x]` | Phase 7 | `mobile` | Build `QrPairScannerScreen` for instant TV login & Mobile Maestro E2E flows |
 | **LFX-037** | `[ ]` | Phase 8 | `tv` | Scaffold `apps/tv` (`react-native-tvos` Android TV & Apple TV) & `TvPairingScreen` |
 | **LFX-038** | `[ ]` | Phase 8 | `tv` | Build 10-foot spatial focus navigation (`TvSidebar`, `TvFocusRail`, `TvFocusableCard`) |
 | **LFX-039** | `[ ]` | Phase 8 | `tv` | Build `TvDetailScreen` & `TvPlayerScreen` (Siri/D-pad remote keys, 4K HDR Direct Play/Remux) |
@@ -542,7 +542,7 @@ flowchart LR
 - **Commit**: `[LFX-035] feat(mobile): build MobilePlayerScreen with AVPlayer/ExoPlayer, gestures, and PiP`
 
 #### `LFX-036` — Build `QrPairScannerScreen` for Instant TV Pairing & Mobile Maestro E2E Flows
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `mobile`, `e2e` | **Depends On**: `LFX-035`
 - **Deliverables**:
   - Build `QrPairScannerScreen.tsx` parsing `locaflix://pair?code=XXXXXX` QR codes (plus manual 6-digit PIN entry) and calling `device-activate` to log in an Apple TV or Android TV in one tap.
