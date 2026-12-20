@@ -1,5 +1,5 @@
 import { useRef, type ReactElement } from 'react';
-import type { MediaItem } from '@locaflix/core-sdk';
+import type { LocaflixApiClient, MediaItem } from '@locaflix/core-sdk';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { MediaCard } from './MediaCard.js';
 
@@ -7,6 +7,7 @@ export interface MediaCarouselProps {
   id: string;
   title: string;
   items: readonly MediaItem[];
+  apiClient?: LocaflixApiClient;
   showProgress?: boolean;
   onSelectItem: (item: MediaItem) => void;
   onPlayItem: (item: MediaItem) => void;
@@ -18,6 +19,7 @@ export function MediaCarousel({
   id,
   title,
   items,
+  apiClient,
   showProgress = false,
   onSelectItem,
   onPlayItem,
@@ -73,6 +75,7 @@ export function MediaCarousel({
           <MediaCard
             key={item.id}
             item={item}
+            apiClient={apiClient}
             showProgress={showProgress}
             onSelect={onSelectItem}
             onPlay={onPlayItem}

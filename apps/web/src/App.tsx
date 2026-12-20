@@ -176,6 +176,7 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
                   id="continue-watching"
                   title="Continue Watching"
                   items={filteredContinueWatching}
+                  apiClient={apiClient}
                   showProgress
                   onSelectItem={setSelectedMedia}
                   onPlayItem={(item) => setPlayingSession({ item, startFromBeginning: false })}
@@ -188,6 +189,7 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
                   id={row.id}
                   title={row.title}
                   items={row.items}
+                  apiClient={apiClient}
                   onSelectItem={setSelectedMedia}
                   onPlayItem={(item) => setPlayingSession({ item, startFromBeginning: false })}
                 />
