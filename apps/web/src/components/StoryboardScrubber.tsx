@@ -73,7 +73,10 @@ export function StoryboardScrubber({
     });
   }
 
-  const progressRatio = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+  const progressRatio =
+    duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
+  const maxSliderValue = duration > 0 ? duration : 100;
+  const clampedCurrentTime = Math.min(maxSliderValue, Math.max(0, currentTime));
 
   return (
     <div className="flex items-center gap-3">
@@ -86,7 +89,7 @@ export function StoryboardScrubber({
         data-testid="storyboard-scrub-track"
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setHoverState(null)}
-        className="relative flex flex-1 items-center py-2"
+        className="group relative flex flex-1 items-center py-2"
       >
         {hoverState && (
           <div
@@ -114,18 +117,29 @@ export function StoryboardScrubber({
           </div>
         )}
 
+        {/* Pixel-locked visual track, red fill, and thumb dot sharing the exact progressRatio% */}
+        <div className="pointer-events-none relative h-1.5 w-full rounded-full bg-white/25">
+          <div
+            data-testid="storyboard-progress-fill"
+            className="absolute inset-y-0 left-0 rounded-full bg-[#e50914]"
+            style={{ width: `${progressRatio}%` }}
+          />
+          <div
+            data-testid="storyboard-progress-thumb"
+            className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e50914] shadow-md ring-2 ring-white/85 transition-transform duration-150 group-hover:scale-125"
+            style={{ left: `${progressRatio}%` }}
+          />
+        </div>
+
         <input
           type="range"
           aria-label="Seek timeline"
           min={0}
-          max={duration > 0 ? duration : 100}
-          step={1}
-          value={Math.min(duration > 0 ? duration : 100, currentTime)}
+          max={maxSliderValue}
+          step="any"
+          value={clampedCurrentTime}
           onChange={(e) => onSeek(Number(e.target.value))}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/25 accent-red-600"
-          style={{
-            background: `linear-gradient(to right, #e50914 ${progressRatio}%, rgba(255,255,255,0.25) ${progressRatio}%)`,
-          }}
+          className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
         />
       </div>
 

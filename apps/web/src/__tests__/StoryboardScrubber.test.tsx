@@ -116,6 +116,37 @@ describe('StoryboardScrubber & Dynamic Subtitle Switcher', () => {
     expect(screen.queryByTestId('storyboard-preview')).not.toBeInTheDocument();
   });
 
+  it('should keep the red progress fill and scrubber thumb dot synchronized on fractional timestamps', () => {
+    // Arrange
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const apiClient = new LocaflixApiClient({
+      platform: 'WEB',
+      getBaseUrl: () => 'http://localhost:8080',
+      getNetworkMode: () => 'LAN',
+      getAccessToken: () => 'jwt',
+      getRefreshToken: () => null,
+    });
+
+    // Act: 2.5s out of 10s = exact 25%
+    render(
+      <QueryClientProvider client={queryClient}>
+        <StoryboardScrubber
+          mediaId={9}
+          apiClient={apiClient}
+          streamToken={null}
+          currentTime={2.5}
+          duration={10}
+          onSeek={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+
+    // Assert: fill width and thumb left position match identically, and range uses continuous step="any"
+    expect(screen.getByTestId('storyboard-progress-fill')).toHaveStyle({ width: '25%' });
+    expect(screen.getByTestId('storyboard-progress-thumb')).toHaveStyle({ left: '25%' });
+    expect(screen.getByRole('slider', { name: /seek timeline/i })).toHaveAttribute('step', 'any');
+  });
+
   it('should render WebVTT subtitle tracks with streamToken and switch tracks dynamically', async () => {
     // Arrange
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
