@@ -33,7 +33,7 @@ public class StreamTokenAuthenticationFilter extends OncePerRequestFilter {
             final HttpServletResponse response,
             final FilterChain filterChain) throws ServletException, IOException {
         if (SecurityContextHolder.getContext().getAuthentication() == null
-                && HttpMethod.GET.matches(request.getMethod())) {
+                && (HttpMethod.GET.matches(request.getMethod()) || HttpMethod.HEAD.matches(request.getMethod()))) {
             final String streamToken = request.getParameter(STREAM_TOKEN_PARAM);
             if (streamToken != null && !streamToken.isBlank()) {
                 final Matcher matcher = ALLOWED_STREAM_PATH_PATTERN.matcher(request.getRequestURI());

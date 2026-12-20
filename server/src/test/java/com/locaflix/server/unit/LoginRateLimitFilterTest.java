@@ -73,4 +73,38 @@ class LoginRateLimitFilterTest {
         assertThat(blockedRes.getContentAsString()).contains("Too Many Requests");
         assertThat(recoveredRes.getStatus()).isEqualTo(200);
     }
+
+    @Test
+    void shouldIsolateRateLimitBucketsAcrossLoginAndDeviceCodeEndpoints_whenSameClientIpCallsBoth() throws Exception {
+        // Given
+        final Clock fixedClock = Clock.fixed(Instant.parse("2026-12-19T12:00:00Z"), ZoneOffset.UTC);
+        final LocaflixSecurityProperties props = new LocaflixSecurityProperties(
+                "rate-limit-test-secret-key-at-least-32-bytes",
+                3600L, 604800L, 14400L, 2, 60L,
+                "admin", "pass", "Admin", "http://localhost:8080", "", List.of(), List.of());
+        final LoginRateLimitFilter filter = new LoginRateLimitFilter(props, fixedClock, new ObjectMapper());
+
+        // When: exhaust /api/v1/auth/login bucket for 192.168.1.55
+        for (int i = 0; i < 2; i++) {
+            final MockHttpServletRequest loginReq = new MockHttpServletRequest("POST", "/api/v1/auth/login");
+            loginReq.setRemoteAddr("192.168.1.55");
+            final MockHttpServletResponse loginRes = new MockHttpServletResponse();
+            filter.doFilter(loginReq, loginRes, new MockFilterChain());
+            assertThat(loginRes.getStatus()).isEqualTo(200);
+        }
+        final MockHttpServletRequest blockedLogin = new MockHttpServletRequest("POST", "/api/v1/auth/login");
+        blockedLogin.setRemoteAddr("192.168.1.55");
+        final MockHttpServletResponse blockedLoginRes = new MockHttpServletResponse();
+        filter.doFilter(blockedLogin, blockedLoginRes, new MockFilterChain());
+
+        // Device-code endpoint from the same IP should still be allowed
+        final MockHttpServletRequest deviceCodeReq = new MockHttpServletRequest("POST", "/api/v1/auth/device-code");
+        deviceCodeReq.setRemoteAddr("192.168.1.55");
+        final MockHttpServletResponse deviceCodeRes = new MockHttpServletResponse();
+        filter.doFilter(deviceCodeReq, deviceCodeRes, new MockFilterChain());
+
+        // Then
+        assertThat(blockedLoginRes.getStatus()).isEqualTo(429);
+        assertThat(deviceCodeRes.getStatus()).isEqualTo(200);
+    }
 }

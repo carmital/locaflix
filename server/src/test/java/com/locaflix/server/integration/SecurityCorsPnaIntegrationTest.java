@@ -68,7 +68,23 @@ class SecurityCorsPnaIntegrationTest {
                         .headers(res.getHeaders())
                         .body(res.bodyTo(String.class)));
 
-        // When 3: Untrusted origin
+        // When 3: Additional RFC1918 172.16-31 and 10.x subnets + untrusted origin
+        final ResponseEntity<String> rfc172Preflight = client.options()
+                .uri("/api/v1/health")
+                .header(HttpHeaders.ORIGIN, "http://172.20.0.15:5173")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.GET.name())
+                .exchange((req, res) -> ResponseEntity.status(res.getStatusCode())
+                        .headers(res.getHeaders())
+                        .body(res.bodyTo(String.class)));
+
+        final ResponseEntity<String> rfc10PortlessPreflight = client.options()
+                .uri("/api/v1/health")
+                .header(HttpHeaders.ORIGIN, "http://10.0.0.12")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.GET.name())
+                .exchange((req, res) -> ResponseEntity.status(res.getStatusCode())
+                        .headers(res.getHeaders())
+                        .body(res.bodyTo(String.class)));
+
         final ResponseEntity<String> evilOriginPreflight = client.options()
                 .uri("/api/v1/health")
                 .header(HttpHeaders.ORIGIN, "https://evil.example.com")
@@ -94,6 +110,13 @@ class SecurityCorsPnaIntegrationTest {
         assertThat(lanHealthGet.getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS))
                 .contains("Accept-Ranges")
                 .contains("Content-Range");
+
+        assertThat(rfc172Preflight.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(rfc172Preflight.getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN))
+                .isEqualTo("http://172.20.0.15:5173");
+        assertThat(rfc10PortlessPreflight.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(rfc10PortlessPreflight.getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN))
+                .isEqualTo("http://10.0.0.12");
 
         assertThat(evilOriginPreflight.getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN)).isNull();
     }

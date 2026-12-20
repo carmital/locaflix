@@ -48,7 +48,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         }
 
         final String clientIp = resolveClientIp(request);
-        if (!tryAcquire(clientIp)) {
+        if (!tryAcquire(request.getRequestURI(), clientIp)) {
             final long retryAfterSeconds = securityProperties.loginRateLimitWindowSeconds();
             log.warn("Rate limit exceeded on path={} ip={}", request.getRequestURI(), clientIp);
             writeTooManyRequestsResponse(request, response, retryAfterSeconds);
@@ -59,11 +59,16 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
     }
 
     public boolean tryAcquire(final String clientIp) {
+        return tryAcquire("/api/v1/auth/login", clientIp);
+    }
+
+    public boolean tryAcquire(final String endpointPath, final String clientIp) {
         final Instant now = Instant.now(clock);
         final Instant windowStart = now.minusSeconds(securityProperties.loginRateLimitWindowSeconds());
         final int maxAttempts = securityProperties.loginRateLimitMaxAttempts();
 
-        final Deque<Instant> timestamps = attemptsByIp.computeIfAbsent(clientIp, _ -> new ArrayDeque<>());
+        final String bucketKey = endpointPath + "|" + clientIp;
+        final Deque<Instant> timestamps = attemptsByIp.computeIfAbsent(bucketKey, _ -> new ArrayDeque<>());
         synchronized (timestamps) {
             while (!timestamps.isEmpty() && !timestamps.peekFirst().isAfter(windowStart)) {
                 timestamps.pollFirst();
