@@ -394,4 +394,50 @@ describe('VideoPlayerModal', () => {
       expect(overlay.className).toContain('bottom-32');
     });
   });
+
+  it('should invoke video.webkitEnterFullscreen on iOS Mobile Chrome and stay in sync with fullscreen events', async () => {
+    // Arrange
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const apiClient = new LocaflixApiClient({
+      platform: 'WEB',
+      getBaseUrl: () => 'http://localhost:8080',
+      getNetworkMode: () => 'LAN',
+      getAccessToken: () => 'jwt',
+      getRefreshToken: () => null,
+    });
+    vi.spyOn(apiClient, 'issueStreamToken').mockResolvedValue({
+      streamToken: 'scoped-tok-fs',
+      expiresAt: '2026-12-20T06:00:00Z',
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <VideoPlayerModal item={DIRECT_PLAY_MEDIA} apiClient={apiClient} onClose={vi.fn()} />
+      </QueryClientProvider>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const video = screen.getByTestId('locaflix-video-element') as HTMLVideoElement & {
+      webkitEnterFullscreen?: () => void;
+    };
+    Object.defineProperty(dialog, 'requestFullscreen', { value: undefined, configurable: true });
+    Object.defineProperty(video, 'requestFullscreen', { value: undefined, configurable: true });
+    const webkitEnterSpy = vi.fn();
+    video.webkitEnterFullscreen = webkitEnterSpy;
+
+    // Act 1: Click fullscreen toggle -> calls video.webkitEnterFullscreen()
+    fireEvent.click(screen.getByRole('button', { name: /enter fullscreen/i }));
+
+    await waitFor(() => {
+      expect(webkitEnterSpy).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('button', { name: /exit fullscreen/i })).toBeInTheDocument();
+    });
+
+    // Act 2: Native browser exits fullscreen -> icon automatically reverts to Enter fullscreen
+    act(() => {
+      video.dispatchEvent(new Event('webkitendfullscreen'));
+    });
+
+    expect(screen.getByRole('button', { name: /enter fullscreen/i })).toBeInTheDocument();
+  });
 });

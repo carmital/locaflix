@@ -26,6 +26,11 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '../lib/cn.js';
+import {
+  enterPlayerFullscreen,
+  exitPlayerFullscreen,
+  isPlayerFullscreen,
+} from '../lib/fullscreen.js';
 import { StoryboardScrubber } from './StoryboardScrubber.js';
 
 export interface VideoPlayerModalProps {
@@ -362,17 +367,77 @@ export function VideoPlayerModal({
     }
   }, [attemptAutoplay, flushHeartbeat, getDurationSeconds, setProgress]);
 
+  // Keep fullscreen icon & state strictly synchronized with real browser fullscreen events
+  // (including iOS Mobile Chrome/Safari native <video> webkitbeginfullscreen / webkitendfullscreen)
+  useEffect(() => {
+    const video = videoRef.current;
+
+    function syncFullscreenState(): void {
+      setIsFullscreen(isPlayerFullscreen(videoRef.current));
+    }
+
+    function handleNativeVideoBeginFullscreen(): void {
+      setIsFullscreen(true);
+      // Inside iOS native AVPlayer fullscreen, enable native <track> rendering so captions remain visible
+      const currentVideo = videoRef.current;
+      if (currentVideo && activeSubtitleTrackIndex !== null) {
+        for (let i = 0; i < currentVideo.textTracks.length; i++) {
+          const track = currentVideo.textTracks[i];
+          const meta = item.subtitles[i];
+          if (track && meta) {
+            track.mode = meta.streamIndex === activeSubtitleTrackIndex ? 'showing' : 'disabled';
+          }
+        }
+      }
+    }
+
+    function handleNativeVideoEndFullscreen(): void {
+      setIsFullscreen(false);
+      // Restore hidden track mode so our custom elevated inline overlay renders without duplicates
+      const currentVideo = videoRef.current;
+      if (currentVideo && activeSubtitleTrackIndex !== null) {
+        for (let i = 0; i < currentVideo.textTracks.length; i++) {
+          const track = currentVideo.textTracks[i];
+          const meta = item.subtitles[i];
+          if (track && meta) {
+            track.mode = meta.streamIndex === activeSubtitleTrackIndex ? 'hidden' : 'disabled';
+          }
+        }
+      }
+    }
+
+    document.addEventListener('fullscreenchange', syncFullscreenState);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenState);
+    video?.addEventListener('webkitbeginfullscreen', handleNativeVideoBeginFullscreen);
+    video?.addEventListener('webkitendfullscreen', handleNativeVideoEndFullscreen);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreenState);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreenState);
+      video?.removeEventListener('webkitbeginfullscreen', handleNativeVideoBeginFullscreen);
+      video?.removeEventListener('webkitendfullscreen', handleNativeVideoEndFullscreen);
+    };
+  }, [activeSubtitleTrackIndex, item.subtitles]);
+
   const handleToggleFullscreen = useCallback((): void => {
     const container = containerRef.current;
-    if (!container) {
+    const video = videoRef.current;
+    if (!container && !video) {
       return;
     }
-    if (document.fullscreenElement) {
-      void document.exitFullscreen?.();
-      setIsFullscreen(false);
+
+    if (isPlayerFullscreen(video)) {
+      void exitPlayerFullscreen(video).then((exited) => {
+        if (exited) {
+          setIsFullscreen(false);
+        }
+      });
     } else {
-      void container.requestFullscreen?.();
-      setIsFullscreen(true);
+      void enterPlayerFullscreen(container, video).then((entered) => {
+        if (entered) {
+          setIsFullscreen(true);
+        }
+      });
     }
   }, []);
 
@@ -601,6 +666,7 @@ export function VideoPlayerModal({
       aria-modal="true"
       aria-label={`Playing ${item.title}`}
       onMouseMove={handlePlayerActivity}
+      onTouchStart={handlePlayerActivity}
       className={cn(
         'fixed inset-0 z-50 flex flex-col bg-black',
         !controlsVisible && 'cursor-none',
