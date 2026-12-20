@@ -85,7 +85,7 @@ flowchart LR
 | **LFX-027** | `[x]` | Phase 5 | `web` | Build `VideoPlayerModal` (`<video>` Direct Play + `Hls.js`, keyboard shortcuts, quality) |
 | **LFX-028** | `[x]` | Phase 5 | `web` | Build `StoryboardScrubber` hover preview thumbnails & dynamic WebVTT subtitle switcher |
 | **LFX-029** | `[x]` | Phase 5 | `e2e` | Build Playwright full-stack E2E suite for Web + Server (`e2e/web`) |
-| **LFX-030** | `[ ]` | Phase 6 | `web`, `core-sdk` | Build Client Settings Center (endpoints, quality, subtitles) & About Page (versions, credits, copyright) |
+| **LFX-030** | `[x]` | Phase 6 | `web`, `core-sdk` | Build Client Settings Center (endpoints, quality, subtitles) & About Page (versions, credits, copyright) |
 | **LFX-031** | `[ ]` | Phase 6 | `server` | Implement Admin-only (`ROLE_ADMIN`) Server Configuration API, persisted settings & system telemetry |
 | **LFX-032** | `[ ]` | Phase 6 | `web`, `e2e` | Build Admin-only Server Configuration Portal UI & RBAC Playwright E2E suite |
 | **LFX-033** | `[ ]` | Phase 7 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
@@ -462,7 +462,7 @@ flowchart LR
 ### Phase 6: Settings Center, About Page & Admin-Only Server Configuration Portal
 
 #### `LFX-030` — Build Client Settings Center & About Page (`apps/web`, `packages/core-sdk`)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `web`, `core-sdk` | **Depends On**: `LFX-024`, `LFX-027`
 - **Deliverables**:
   - Add a **Settings & About** entry point (gear icon in `Navbar`) opening a dedicated Configuration Center with tabs for **Playback & Display**, **Server Connection**, and **About**.

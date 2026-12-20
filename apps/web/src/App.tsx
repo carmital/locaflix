@@ -4,6 +4,7 @@ import {
   useAuthStore,
   useCatalogSections,
   useConnectionStore,
+  usePreferencesStore,
   useTriggerLibraryScan,
   type LocaflixApiClient,
   type MediaItem,
@@ -14,6 +15,7 @@ import { MediaCarousel } from './components/MediaCarousel.js';
 import { MediaDetailModal } from './components/MediaDetailModal.js';
 import { Navbar, type LibraryCategory } from './components/Navbar.js';
 import { PairTvModal } from './components/PairTvModal.js';
+import { SettingsAndAboutModal } from './components/SettingsAndAboutModal.js';
 import { VideoPlayerModal } from './components/VideoPlayerModal.js';
 import { getDefaultServerEndpoints, webApiClient } from './lib/apiClient.js';
 import { webStorageAdapter } from './lib/webStorage.js';
@@ -32,10 +34,12 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
   const hydrateConnection = useConnectionStore((s) => s.hydrate);
   const setEndpoints = useConnectionStore((s) => s.setEndpoints);
   const probeAndConnect = useConnectionStore((s) => s.probeAndConnect);
+  const hydratePreferences = usePreferencesStore((s) => s.hydrate);
 
   const [category, setCategory] = useState<LibraryCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [pairTvOpen, setPairTvOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
   const [playingSession, setPlayingSession] = useState<{
     item: MediaItem;
@@ -48,6 +52,7 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
       const defaults = getDefaultServerEndpoints();
       await setEndpoints(defaults);
       await hydrateConnection(webStorageAdapter);
+      await hydratePreferences(webStorageAdapter);
       await hydrateAuth(webStorageAdapter);
       if (active) {
         await probeAndConnect();
@@ -57,7 +62,7 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
     return () => {
       active = false;
     };
-  }, [hydrateAuth, hydrateConnection, probeAndConnect, setEndpoints]);
+  }, [hydrateAuth, hydrateConnection, hydratePreferences, probeAndConnect, setEndpoints]);
 
   const catalogQuery = useCatalogSections(
     apiClient,
@@ -91,6 +96,7 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onOpenPairTv={() => setPairTvOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
         onTriggerScan={() => scanMutation.mutate()}
         isScanning={scanMutation.isPending}
         onLogout={() => {
@@ -231,6 +237,13 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
         <PairTvModal
           apiClient={apiClient}
           onClose={() => setPairTvOpen(false)}
+        />
+      )}
+
+      {settingsOpen && (
+        <SettingsAndAboutModal
+          apiClient={apiClient}
+          onClose={() => setSettingsOpen(false)}
         />
       )}
     </div>

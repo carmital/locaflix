@@ -4,6 +4,7 @@ import {
   formatStreamingModeBadge,
   usePlaybackHeartbeat,
   usePlayerStore,
+  usePreferencesStore,
   useStreamSession,
   type LocaflixApiClient,
   type MediaItem,
@@ -114,6 +115,9 @@ export function VideoPlayerModal({
   const effectiveMode = usePlayerStore((s) => s.effectiveStreamingMode);
   const activeSubtitleTrackIndex = usePlayerStore((s) => s.activeSubtitleTrackIndex);
   const errorMessage = usePlayerStore((s) => s.errorMessage);
+  const preferredAutoPlay = usePreferencesStore((s) => s.autoPlay);
+  const preferredDefaultQuality = usePreferencesStore((s) => s.defaultQuality);
+  const preferredSubtitleLanguage = usePreferencesStore((s) => s.preferredSubtitleLanguage);
 
   const [controlsVisible, setControlsVisible] = useState(true);
   const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
@@ -133,10 +137,30 @@ export function VideoPlayerModal({
     flushedOnCloseRef.current = false;
     lastKnownPositionRef.current = targetResumeSeconds;
     openMedia(item, null, null);
+    if (preferredDefaultQuality !== 'original') {
+      setQuality(preferredDefaultQuality);
+    }
+    if (preferredSubtitleLanguage !== null) {
+      const matchingTrack = item.subtitles.find(
+        (track) => track.languageCode.toLowerCase() === preferredSubtitleLanguage.toLowerCase(),
+      );
+      if (matchingTrack) {
+        setActiveSubtitleTrack(matchingTrack.streamIndex);
+      }
+    }
     return () => {
       closePlayer();
     };
-  }, [item, targetResumeSeconds, openMedia, closePlayer]);
+  }, [
+    item,
+    targetResumeSeconds,
+    preferredDefaultQuality,
+    preferredSubtitleLanguage,
+    openMedia,
+    setQuality,
+    setActiveSubtitleTrack,
+    closePlayer,
+  ]);
 
   useEffect(() => {
     if (streamSessionQuery.data) {
@@ -228,7 +252,9 @@ export function VideoPlayerModal({
     if (resolvedSource.engine === 'direct') {
       video.src = resolvedSource.url;
       video.load();
-      attemptAutoplay(video);
+      if (preferredAutoPlay) {
+        attemptAutoplay(video);
+      }
     } else if (Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: true,
@@ -238,7 +264,9 @@ export function VideoPlayerModal({
       hls.loadSource(resolvedSource.url);
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        attemptAutoplay(video);
+        if (preferredAutoPlay) {
+          attemptAutoplay(video);
+        }
       });
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (data.fatal) {
@@ -248,7 +276,9 @@ export function VideoPlayerModal({
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
       video.src = resolvedSource.url;
       video.load();
-      attemptAutoplay(video);
+      if (preferredAutoPlay) {
+        attemptAutoplay(video);
+      }
     } else {
       setError('HLS playback is not supported in this browser.');
     }
@@ -259,7 +289,7 @@ export function VideoPlayerModal({
         hlsRef.current = null;
       }
     };
-  }, [attemptAutoplay, resolvedSource, setError]);
+  }, [attemptAutoplay, preferredAutoPlay, resolvedSource, setError]);
 
   const togglePlayPause = useCallback((): void => {
     const video = videoRef.current;
@@ -509,7 +539,7 @@ export function VideoPlayerModal({
         <video
           ref={videoRef}
           data-testid="locaflix-video-element"
-          autoPlay
+          autoPlay={preferredAutoPlay}
           playsInline
           crossOrigin="anonymous"
           onClick={togglePlayPause}
@@ -523,7 +553,7 @@ export function VideoPlayerModal({
               video.currentTime = clamped;
             }
             setProgress(lastKnownPositionRef.current, video.duration || item.durationSeconds);
-            if (video.paused) {
+            if (preferredAutoPlay && video.paused) {
               attemptAutoplay(video);
             }
           }}

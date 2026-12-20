@@ -29,3 +29,7 @@ export const streamKeys = {
 export const pairingKeys = {
   poll: (deviceCode: string) => ['pairing', 'poll', deviceCode] as const,
 };
+
+export const healthKeys = {
+  status: () => ['health', 'status'] as const,
+};

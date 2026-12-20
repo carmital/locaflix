@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { useAuthStore, useConnectionStore } from '@locaflix/core-sdk';
-import { Film, Globe, LogOut, RefreshCw, Search, Tv, X, Zap } from 'lucide-react';
+import { Film, Globe, LogOut, RefreshCw, Search, Settings, Tv, X, Zap } from 'lucide-react';
 import { cn } from '../lib/cn.js';
 
 export type LibraryCategory = 'all' | 'movies' | 'series';
@@ -11,6 +11,7 @@ export interface NavbarProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onOpenPairTv: () => void;
+  onOpenSettings?: () => void;
   onTriggerScan?: () => void;
   isScanning?: boolean;
   onLogout: () => void;
@@ -24,6 +25,7 @@ export function Navbar({
   searchQuery,
   onSearchChange,
   onOpenPairTv,
+  onOpenSettings,
   onTriggerScan,
   isScanning = false,
   onLogout,
@@ -175,6 +177,18 @@ export function Navbar({
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
             >
               <RefreshCw className={cn('h-4 w-4', isScanning && 'animate-spin')} aria-hidden="true" />
+            </button>
+          )}
+
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label="Settings and About"
+              title="Settings & About"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+            >
+              <Settings className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
 
