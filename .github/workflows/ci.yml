@@ -192,6 +192,9 @@ jobs:
             npm install
           fi
 
+      - name: Build Shared Core SDK
+        run: npm run build:sdk
+
       - name: Typecheck Workspaces
         run: npm run typecheck
 
