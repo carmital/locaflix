@@ -66,7 +66,7 @@ flowchart LR
 | **LFX-010** | `[x]` | Phase 1 | `server` | Build `CatalogService` & `LibraryController` (`/sections`, `/scan`, `/media/{id}`) |
 | **LFX-011** | `[x]` | Phase 1 | `server` | Build cross-device `PlaybackService` & `PlaybackController` (`/playback/progress`) |
 | **LFX-012** | `[x]` | Phase 2 | `server` | Implement Spring Security 7.x stateless JWT authentication & login rate limiting |
-| **LFX-013** | `[ ]` | Phase 2 | `server` | Implement HMAC-signed `StreamTokenService` for native `<video>`, `AVPlayer` & `ExoPlayer` |
+| **LFX-013** | `[x]` | Phase 2 | `server` | Implement HMAC-signed `StreamTokenService` for native `<video>`, `AVPlayer` & `ExoPlayer` |
 | **LFX-014** | `[ ]` | Phase 2 | `server` | Implement dual-origin CORS, Private Network Access (`PNA`) filter & JmDNS broadcaster |
 | **LFX-015** | `[ ]` | Phase 2 | `server` | Implement TV 10-foot QR / 6-digit PIN `DevicePairingService` & endpoints |
 | **LFX-016** | `[ ]` | Phase 3 | `server` | Build `TranscodingService` supervisor (`-c:v copy` fMP4 Remux, GPU HLS & `-ss` seek) |
@@ -247,7 +247,7 @@ flowchart LR
 - **Commit**: `[LFX-012] feat(server): implement Spring Security 7.x JWT authentication and rate limiting`
 
 #### `LFX-013` — Implement Short-Lived Signed `StreamTokenService` for Native Video Players
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-012`, `LFX-009`
 - **Deliverables**:
   - Implement `StreamTokenService` issuing HMAC-SHA256 tokens bound to `(userId, mediaId, expiresAt)` via `POST /api/v1/auth/stream-token`.

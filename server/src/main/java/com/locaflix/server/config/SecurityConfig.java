@@ -3,6 +3,8 @@ package com.locaflix.server.config;
 import com.locaflix.server.security.JwtAuthenticationFilter;
 import com.locaflix.server.security.JwtTokenProvider;
 import com.locaflix.server.security.LoginRateLimitFilter;
+import com.locaflix.server.security.StreamTokenAuthenticationFilter;
+import com.locaflix.server.security.StreamTokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -34,6 +36,7 @@ public class SecurityConfig {
 
     private final LocaflixSecurityProperties securityProperties;
     private final JwtTokenProvider jwtTokenProvider;
+    private final StreamTokenService streamTokenService;
     private final Clock clock;
     private final ObjectMapper objectMapper;
 
@@ -60,6 +63,7 @@ public class SecurityConfig {
             final HttpSecurity http,
             final LoginRateLimitFilter loginRateLimitFilter) throws Exception {
         final JwtAuthenticationFilter jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtTokenProvider);
+        final StreamTokenAuthenticationFilter streamTokenFilter = new StreamTokenAuthenticationFilter(streamTokenService);
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -78,6 +82,7 @@ public class SecurityConfig {
                         .anyRequest().permitAll())
                 .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(streamTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 

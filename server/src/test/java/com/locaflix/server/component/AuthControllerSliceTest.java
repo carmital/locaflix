@@ -12,6 +12,7 @@ import com.locaflix.server.dto.AuthTokenResponseBuilder;
 import com.locaflix.server.dto.UserProfileDtoBuilder;
 import com.locaflix.server.exception.GlobalExceptionHandler;
 import com.locaflix.server.exception.InvalidCredentialsException;
+import com.locaflix.server.security.StreamTokenService;
 import com.locaflix.server.service.AuthService;
 import java.time.Clock;
 import java.time.Instant;
@@ -42,6 +43,9 @@ class AuthControllerSliceTest {
 
     @MockitoBean
     private AuthService authService;
+
+    @MockitoBean
+    private StreamTokenService streamTokenService;
 
     @Test
     void shouldReturnTokensAndUserProfile_whenLoginCredentialsAreValid() throws Exception {
