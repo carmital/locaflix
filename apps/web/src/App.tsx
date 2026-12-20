@@ -9,13 +9,14 @@ import {
   type LocaflixApiClient,
   type MediaItem,
 } from '@locaflix/core-sdk';
+import { AdminConfigPortal } from './components/AdminConfigPortal.js';
 import { HeroBanner } from './components/HeroBanner.js';
 import { LoginView } from './components/LoginView.js';
 import { MediaCarousel } from './components/MediaCarousel.js';
 import { MediaDetailModal } from './components/MediaDetailModal.js';
 import { Navbar, type LibraryCategory } from './components/Navbar.js';
 import { PairTvModal } from './components/PairTvModal.js';
-import { SettingsAndAboutModal } from './components/SettingsAndAboutModal.js';
+import { SettingsAndAboutModal, type SettingsTab } from './components/SettingsAndAboutModal.js';
 import { VideoPlayerModal } from './components/VideoPlayerModal.js';
 import { getDefaultServerEndpoints, webApiClient } from './lib/apiClient.js';
 import { webStorageAdapter } from './lib/webStorage.js';
@@ -39,7 +40,7 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
   const [category, setCategory] = useState<LibraryCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [pairTvOpen, setPairTvOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab | null>(null);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
   const [playingSession, setPlayingSession] = useState<{
     item: MediaItem;
@@ -96,7 +97,8 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onOpenPairTv={() => setPairTvOpen(true)}
-        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenSettings={() => setSettingsTab('playback')}
+        onOpenAdminPortal={() => setSettingsTab('admin')}
         onTriggerScan={() => scanMutation.mutate()}
         isScanning={scanMutation.isPending}
         onLogout={() => {
@@ -240,10 +242,12 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
         />
       )}
 
-      {settingsOpen && (
+      {settingsTab !== null && (
         <SettingsAndAboutModal
           apiClient={apiClient}
-          onClose={() => setSettingsOpen(false)}
+          initialTab={settingsTab}
+          adminPanel={<AdminConfigPortal apiClient={apiClient} />}
+          onClose={() => setSettingsTab(null)}
         />
       )}
     </div>

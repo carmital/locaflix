@@ -33,3 +33,9 @@ export const pairingKeys = {
 export const healthKeys = {
   status: () => ['health', 'status'] as const,
 };
+
+export const adminKeys = {
+  all: ['admin'] as const,
+  config: () => ['admin', 'config'] as const,
+  systemInfo: () => ['admin', 'system-info'] as const,
+};

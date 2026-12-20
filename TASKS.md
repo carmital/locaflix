@@ -87,7 +87,7 @@ flowchart LR
 | **LFX-029** | `[x]` | Phase 5 | `e2e` | Build Playwright full-stack E2E suite for Web + Server (`e2e/web`) |
 | **LFX-030** | `[x]` | Phase 6 | `web`, `core-sdk` | Build Client Settings Center (endpoints, quality, subtitles) & About Page (versions, credits, copyright) |
 | **LFX-031** | `[x]` | Phase 6 | `server` | Implement Admin-only (`ROLE_ADMIN`) Server Configuration API, persisted settings & system telemetry |
-| **LFX-032** | `[ ]` | Phase 6 | `web`, `e2e` | Build Admin-only Server Configuration Portal UI & RBAC Playwright E2E suite |
+| **LFX-032** | `[x]` | Phase 6 | `web`, `e2e` | Build Admin-only Server Configuration Portal UI & RBAC Playwright E2E suite |
 | **LFX-033** | `[ ]` | Phase 7 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
 | **LFX-034** | `[ ]` | Phase 7 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
 | **LFX-035** | `[ ]` | Phase 7 | `mobile` | Build `MobilePlayerScreen` (`AVPlayer`/`ExoPlayer`, gestures, PiP, AirPlay & heartbeats) |
@@ -488,7 +488,7 @@ flowchart LR
 - **Commit**: `[LFX-031] feat(server): implement admin-only Server Configuration API and system telemetry`
 
 #### `LFX-032` — Build Admin-Only Server Configuration Portal UI & RBAC E2E Suite
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `web`, `core-sdk`, `e2e` | **Depends On**: `LFX-030`, `LFX-031`
 - **Deliverables**:
   - Extend `LocaflixApiClient` & TanStack Query hooks in `packages/core-sdk` with typed admin configuration DTOs and mutations.

@@ -189,3 +189,84 @@ export interface ProblemDetailPayload {
   instance?: string;
   timestamp?: string;
 }
+
+export interface AdminServerConfigDto {
+  serverName: string;
+  libraryPaths: string[];
+  scratchDir: string;
+  directPlayChunkBytes: number;
+  watchEnabled: boolean;
+  scanBatchSize: number;
+  tmdbConfigured: boolean;
+  tmdbBaseUrl: string;
+  ffmpegBinary: string;
+  hardwareAccelerationMode: string;
+  segmentDurationSeconds: number;
+  idleTimeoutSeconds: number;
+  segmentWaitTimeoutMs: number;
+  seekAheadThresholdSegments: number;
+  mdnsEnabled: boolean;
+  mdnsServiceName: string;
+  localServerUrl: string;
+  remoteServerUrl: string;
+  allowedOrigins: string[];
+  jwtExpirationSeconds: number;
+  refreshExpirationSeconds: number;
+  streamTokenExpirationSeconds: number;
+  loginRateLimitMaxAttempts: number;
+  loginRateLimitWindowSeconds: number;
+  jwtSecretMasked: string;
+  hasPersistedOverrides: boolean;
+  lastUpdatedAt: string | null;
+  lastUpdatedBy: string | null;
+}
+
+export interface AdminServerConfigUpdateRequest {
+  serverName: string;
+  libraryPaths: string[];
+  scratchDir: string;
+  directPlayChunkBytes: number;
+  watchEnabled: boolean;
+  scanBatchSize: number;
+  tmdbBaseUrl: string;
+  ffmpegBinary: string;
+  hardwareAccelerationMode: string;
+  segmentDurationSeconds: number;
+  idleTimeoutSeconds: number;
+  segmentWaitTimeoutMs: number;
+  seekAheadThresholdSegments: number;
+  mdnsEnabled: boolean;
+  mdnsServiceName: string;
+  localServerUrl: string;
+  remoteServerUrl: string;
+  allowedOrigins: string[];
+  jwtExpirationSeconds: number;
+  refreshExpirationSeconds: number;
+  streamTokenExpirationSeconds: number;
+  loginRateLimitMaxAttempts: number;
+  loginRateLimitWindowSeconds: number;
+}
+
+export interface AdminSystemInfoDto {
+  serverName: string;
+  serverVersion: string;
+  javaVersion: string;
+  osName: string;
+  osArch: string;
+  virtualThreadsActive: boolean;
+  activeEncoder: string;
+  activeTranscodeSessions: number;
+  totalMediaItems: number;
+  totalUsers: number;
+  scratchDir: string;
+  scratchBytesUsed: number;
+  artworkCacheBytesUsed: number;
+  storyboardCacheBytesUsed: number;
+  serverTime: string;
+}
+
+export interface AdminCacheClearResponse {
+  deletedFiles: number;
+  reclaimedBytes: number;
+  clearedAt: string;
+}

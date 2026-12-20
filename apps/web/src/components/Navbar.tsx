@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { useAuthStore, useConnectionStore } from '@locaflix/core-sdk';
-import { Film, Globe, LogOut, RefreshCw, Search, Settings, Tv, X, Zap } from 'lucide-react';
+import { Film, Globe, LogOut, RefreshCw, Search, Settings, ShieldCheck, Tv, X, Zap } from 'lucide-react';
 import { cn } from '../lib/cn.js';
 
 export type LibraryCategory = 'all' | 'movies' | 'series';
@@ -12,6 +12,7 @@ export interface NavbarProps {
   onSearchChange: (query: string) => void;
   onOpenPairTv: () => void;
   onOpenSettings?: () => void;
+  onOpenAdminPortal?: () => void;
   onTriggerScan?: () => void;
   isScanning?: boolean;
   onLogout: () => void;
@@ -26,6 +27,7 @@ export function Navbar({
   onSearchChange,
   onOpenPairTv,
   onOpenSettings,
+  onOpenAdminPortal,
   onTriggerScan,
   isScanning = false,
   onLogout,
@@ -177,6 +179,19 @@ export function Navbar({
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
             >
               <RefreshCw className={cn('h-4 w-4', isScanning && 'animate-spin')} aria-hidden="true" />
+            </button>
+          )}
+
+          {onOpenAdminPortal && user?.role === 'ADMIN' && (
+            <button
+              type="button"
+              onClick={onOpenAdminPortal}
+              aria-label="Server Admin Portal"
+              title="Server Admin Configuration Portal"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+              <span className="hidden md:inline">Admin</span>
             </button>
           )}
 

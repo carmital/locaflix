@@ -5,6 +5,10 @@ import {
   STREAM_TOKEN_PARAM,
 } from '../constants.js';
 import type {
+  AdminCacheClearResponse,
+  AdminServerConfigDto,
+  AdminServerConfigUpdateRequest,
+  AdminSystemInfoDto,
   AuthTokenResponse,
   CatalogSectionsResponse,
   ClientPlatform,
@@ -212,6 +216,44 @@ export class LocaflixApiClient {
       path: `${API_V1_PREFIX}/media/${mediaId}/storyboard.vtt?${STREAM_TOKEN_PARAM}=${encodedToken}`,
       skipAuth: true,
       responseType: 'text',
+    });
+  }
+
+  public getAdminConfig(): Promise<AdminServerConfigDto> {
+    return this.request<AdminServerConfigDto>({
+      method: 'GET',
+      path: `${API_V1_PREFIX}/admin/config`,
+    });
+  }
+
+  public updateAdminConfig(
+    payload: AdminServerConfigUpdateRequest,
+  ): Promise<AdminServerConfigDto> {
+    return this.request<AdminServerConfigDto>({
+      method: 'PUT',
+      path: `${API_V1_PREFIX}/admin/config`,
+      body: payload,
+    });
+  }
+
+  public resetAdminConfig(): Promise<AdminServerConfigDto> {
+    return this.request<AdminServerConfigDto>({
+      method: 'POST',
+      path: `${API_V1_PREFIX}/admin/config/reset`,
+    });
+  }
+
+  public getAdminSystemInfo(): Promise<AdminSystemInfoDto> {
+    return this.request<AdminSystemInfoDto>({
+      method: 'GET',
+      path: `${API_V1_PREFIX}/admin/system-info`,
+    });
+  }
+
+  public clearAdminCache(): Promise<AdminCacheClearResponse> {
+    return this.request<AdminCacheClearResponse>({
+      method: 'POST',
+      path: `${API_V1_PREFIX}/admin/cache/clear`,
     });
   }
 
