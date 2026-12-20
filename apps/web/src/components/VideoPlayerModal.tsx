@@ -614,10 +614,9 @@ export function VideoPlayerModal({
               onClick={restartFromBeginning}
               aria-label="Start from beginning"
               title="Start from beginning"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-white/20"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-200 transition hover:bg-white/10"
             >
-              <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Start from Beginning</span>
+              <SkipBack className="h-4 w-4 fill-current" aria-hidden="true" />
             </button>
 
             <button
