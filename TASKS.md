@@ -583,7 +583,7 @@ flowchart LR
 - **Commit**: `[LFX-037] feat(tv): scaffold react-native-tvos app and build QR/PIN TvPairingScreen`
 
 #### `LFX-038` — Build 10-Foot Spatial Focus Navigation (`TvSidebar`, `TvFocusRail`, `TvFocusableCard`)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `tv` | **Depends On**: `LFX-037`
 - **Deliverables**:
   - Implement spatial D-pad / Siri Remote focus engine (`focusNavigation.ts`) using `TVFocusGuideView` and `hasTVPreferredFocus`.
