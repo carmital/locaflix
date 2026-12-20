@@ -635,7 +635,7 @@ flowchart LR
 - **Commit**: `[LFX-041] feat(server): implement Google, Microsoft, and Apple OIDC SSO authentication`
 
 #### `LFX-042` — Implement Shareable Signup Invite Links & Self-Service Onboarding
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server`, `core-sdk`, `web` | **Depends On**: `LFX-041`
 - **Deliverables**:
   - Add `signup_invites` table (`invite_token_hash`, `created_by_user_id`, `assigned_role`, `allowed_content_scopes`, `max_age_rating`, `max_uses`, `uses_count`, `expires_at`, `revoked_at`, `note`).

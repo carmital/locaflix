@@ -45,6 +45,51 @@ export interface LinkedIdentityDto {
   linkedAt: string;
 }
 
+export interface CreateInviteRequest {
+  assignedRole: 'ADMIN' | 'MEMBER' | 'KID';
+  allowedContentScopes: ContentScope[];
+  maxAgeRating?: string;
+  maxUses?: number;
+  expiresInHours?: number;
+  note?: string;
+}
+
+export interface InviteDto {
+  id: number;
+  assignedRole: 'ADMIN' | 'MEMBER' | 'KID';
+  allowedContentScopes: ContentScope[];
+  maxAgeRating: string;
+  maxUses: number;
+  usesCount: number;
+  expiresAt: string;
+  revokedAt: string | null;
+  note: string | null;
+  status: 'ACTIVE' | 'EXPIRED' | 'REVOKED' | 'EXHAUSTED';
+  createdAt: string;
+  inviteToken: string | null;
+  shareUrl: string | null;
+}
+
+export interface PublicInviteInfoDto {
+  assignedRole: 'ADMIN' | 'MEMBER' | 'KID';
+  allowedContentScopes: ContentScope[];
+  maxAgeRating: string;
+  note: string | null;
+  expiresAt: string;
+  remainingUses: number;
+  ssoProviders: SsoProviderDto[];
+}
+
+export interface SignupWithInviteRequest {
+  inviteToken: string;
+  username: string;
+  displayName: string;
+  password?: string;
+  email?: string;
+  ssoProvider?: SsoProviderType;
+  ssoIdToken?: string;
+}
+
 export interface LoginRequest {
   username: string;
   password: string;

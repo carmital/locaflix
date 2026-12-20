@@ -117,6 +117,14 @@ public class GlobalExceptionHandler {
                 request);
     }
 
+    @ExceptionHandler(InviteInvalidException.class)
+    public ProblemDetail handleInviteInvalid(
+            final InviteInvalidException ex,
+            final HttpServletRequest request) {
+        log.debug("Invalid invite at path={}: {}", request.getRequestURI(), ex.getMessage());
+        return buildProblemDetail(HttpStatus.GONE, "Invite Invalid", ex.getMessage(), "invite-invalid", request);
+    }
+
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleConflict(
             final ConflictException ex,

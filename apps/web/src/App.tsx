@@ -11,6 +11,7 @@ import {
 } from '@locaflix/core-sdk';
 import { AdminConfigPortal } from './components/AdminConfigPortal.js';
 import { HeroBanner } from './components/HeroBanner.js';
+import { InviteSignupView } from './components/InviteSignupView.js';
 import { LoginView } from './components/LoginView.js';
 import { MediaCarousel } from './components/MediaCarousel.js';
 import { MediaDetailModal } from './components/MediaDetailModal.js';
@@ -39,6 +40,14 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
 
   const [category, setCategory] = useState<LibraryCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [inviteToken, setInviteToken] = useState<string | null>(() => {
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('invite');
+    return raw && raw.trim().length > 0 ? raw.trim() : null;
+  });
   const [pairTvOpen, setPairTvOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab | null>(null);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
@@ -81,6 +90,26 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
   }
 
   if (!isAuthenticated) {
+    if (inviteToken) {
+      return (
+        <InviteSignupView
+          apiClient={apiClient}
+          inviteToken={inviteToken}
+          onSignupComplete={() => {
+            setInviteToken(null);
+            if (typeof window !== 'undefined' && typeof window.history.replaceState === 'function') {
+              window.history.replaceState({}, '', '/');
+            }
+          }}
+          onBackToLogin={() => {
+            setInviteToken(null);
+            if (typeof window !== 'undefined' && typeof window.history.replaceState === 'function') {
+              window.history.replaceState({}, '', '/');
+            }
+          }}
+        />
+      );
+    }
     return <LoginView apiClient={apiClient} />;
   }
 

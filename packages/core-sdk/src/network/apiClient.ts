@@ -12,12 +12,14 @@ import type {
   AuthTokenResponse,
   CatalogSectionsResponse,
   ClientPlatform,
+  CreateInviteRequest,
   DeviceActivateRequest,
   DeviceActivateResponse,
   DeviceCodeRequest,
   DeviceCodeResponse,
   DevicePollResponse,
   HealthStatusResponse,
+  InviteDto,
   LibraryScanResponse,
   LinkedIdentityDto,
   LoginRequest,
@@ -26,8 +28,10 @@ import type {
   PlaybackHeartbeatRequest,
   PlaybackProgressResponse,
   ProblemDetailPayload,
+  PublicInviteInfoDto,
   RefreshTokenRequest,
   SeriesDetail,
+  SignupWithInviteRequest,
   SsoCallbackRequest,
   SsoProviderDto,
   StreamTokenResponse,
@@ -83,7 +87,7 @@ interface RequestOptions {
   path: string;
   body?: unknown;
   skipAuth?: boolean;
-  responseType?: 'json' | 'text';
+  responseType?: 'json' | 'text' | 'void';
 }
 
 export class LocaflixApiClient {
@@ -285,6 +289,46 @@ export class LocaflixApiClient {
     });
   }
 
+  public inspectInvite(token: string): Promise<PublicInviteInfoDto> {
+    return this.request<PublicInviteInfoDto>({
+      method: 'GET',
+      path: `${API_V1_PREFIX}/auth/invites/${encodeURIComponent(token)}`,
+      skipAuth: true,
+    });
+  }
+
+  public signupWithInvite(payload: SignupWithInviteRequest): Promise<AuthTokenResponse> {
+    return this.request<AuthTokenResponse>({
+      method: 'POST',
+      path: `${API_V1_PREFIX}/auth/signup-with-invite`,
+      body: payload,
+      skipAuth: true,
+    });
+  }
+
+  public listAdminInvites(): Promise<InviteDto[]> {
+    return this.request<InviteDto[]>({
+      method: 'GET',
+      path: `${API_V1_PREFIX}/admin/invites`,
+    });
+  }
+
+  public createAdminInvite(payload: CreateInviteRequest): Promise<InviteDto> {
+    return this.request<InviteDto>({
+      method: 'POST',
+      path: `${API_V1_PREFIX}/admin/invites`,
+      body: payload,
+    });
+  }
+
+  public revokeAdminInvite(inviteId: number): Promise<void> {
+    return this.request<void>({
+      method: 'DELETE',
+      path: `${API_V1_PREFIX}/admin/invites/${inviteId}`,
+      responseType: 'void',
+    });
+  }
+
   public buildAuthenticatedMediaUrl(relativeOrAbsolutePath: string, streamToken: string): string {
     const trimmed = relativeOrAbsolutePath.trim();
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
@@ -356,6 +400,10 @@ export class LocaflixApiClient {
 
     if (!response.ok) {
       throw await parseApiError(response);
+    }
+
+    if (options.responseType === 'void' || response.status === 204) {
+      return undefined as T;
     }
 
     if (options.responseType === 'text') {

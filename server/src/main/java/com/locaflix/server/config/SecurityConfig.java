@@ -123,13 +123,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/health",
-                                "/api/v1/auth/sso/providers").permitAll()
+                                "/api/v1/auth/sso/providers",
+                                "/api/v1/auth/invites/*").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/device-code",
                                 "/api/v1/auth/device-poll",
-                                "/api/v1/auth/sso/callback").permitAll()
+                                "/api/v1/auth/sso/callback",
+                                "/api/v1/auth/signup-with-invite").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/**").authenticated()
                         .anyRequest().permitAll())

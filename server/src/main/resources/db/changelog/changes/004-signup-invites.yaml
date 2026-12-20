@@ -1,0 +1,73 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-signup-invites
+      author: locaflix
+      changes:
+        - createTable:
+            tableName: signup_invites
+            columns:
+              - column:
+                  name: id
+                  type: ${id.type}
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: invite_token_hash
+                  type: VARCHAR(128)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_by_user_id
+                  type: ${id.type}
+              - column:
+                  name: assigned_role
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: allowed_content_scopes
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_age_rating
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_uses
+                  type: INTEGER
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: uses_count
+                  type: INTEGER
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: ${timestamp.type}
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revoked_at
+                  type: ${timestamp.type}
+              - column:
+                  name: note
+                  type: VARCHAR(255)
+              - column:
+                  name: created_at
+                  type: ${timestamp.type}
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: signup_invites
+            indexName: uq_signup_invites_token_hash
+            unique: true
+            columns:
+              - column:
+                  name: invite_token_hash

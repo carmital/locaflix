@@ -21,3 +21,5 @@ databaseChangeLog:
       file: db/changelog/changes/002-server-settings.yaml
   - include:
       file: db/changelog/changes/003-user-management-sso.yaml
+  - include:
+      file: db/changelog/changes/004-signup-invites.yaml
