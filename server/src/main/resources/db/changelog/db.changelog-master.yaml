@@ -19,3 +19,5 @@ databaseChangeLog:
       file: db/changelog/changes/001-initial-schema.yaml
   - include:
       file: db/changelog/changes/002-server-settings.yaml
+  - include:
+      file: db/changelog/changes/003-user-management-sso.yaml

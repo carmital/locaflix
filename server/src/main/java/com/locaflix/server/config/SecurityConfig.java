@@ -121,12 +121,15 @@ public class SecurityConfig {
                         .accessDeniedHandler(this::writeForbiddenProblem))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/health",
+                                "/api/v1/auth/sso/providers").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/device-code",
-                                "/api/v1/auth/device-poll").permitAll()
+                                "/api/v1/auth/device-poll",
+                                "/api/v1/auth/sso/callback").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/**").authenticated()
                         .anyRequest().permitAll())

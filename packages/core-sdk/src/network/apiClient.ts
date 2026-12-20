@@ -19,6 +19,7 @@ import type {
   DevicePollResponse,
   HealthStatusResponse,
   LibraryScanResponse,
+  LinkedIdentityDto,
   LoginRequest,
   MediaItem,
   NetworkMode,
@@ -27,6 +28,8 @@ import type {
   ProblemDetailPayload,
   RefreshTokenRequest,
   SeriesDetail,
+  SsoCallbackRequest,
+  SsoProviderDto,
   StreamTokenResponse,
   UserProfileDto,
 } from '../types/api.js';
@@ -254,6 +257,31 @@ export class LocaflixApiClient {
     return this.request<AdminCacheClearResponse>({
       method: 'POST',
       path: `${API_V1_PREFIX}/admin/cache/clear`,
+    });
+  }
+
+  public getSsoProviders(): Promise<SsoProviderDto[]> {
+    return this.request<SsoProviderDto[]>({
+      method: 'GET',
+      path: `${API_V1_PREFIX}/auth/sso/providers`,
+      skipAuth: true,
+    });
+  }
+
+  public loginWithSso(payload: SsoCallbackRequest): Promise<AuthTokenResponse> {
+    return this.request<AuthTokenResponse>({
+      method: 'POST',
+      path: `${API_V1_PREFIX}/auth/sso/callback`,
+      body: payload,
+      skipAuth: true,
+    });
+  }
+
+  public linkSsoIdentity(payload: SsoCallbackRequest): Promise<LinkedIdentityDto> {
+    return this.request<LinkedIdentityDto>({
+      method: 'POST',
+      path: `${API_V1_PREFIX}/auth/sso/link`,
+      body: payload,
     });
   }
 

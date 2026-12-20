@@ -14,5 +14,6 @@ export * from './hooks/usePlaybackHeartbeat.js';
 export * from './hooks/useDevicePairing.js';
 export * from './hooks/useServerHealth.js';
 export * from './hooks/useAdminConfig.js';
+export * from './hooks/useSso.js';
 export * from './utils/vttParser.js';
 export * from './utils/formatters.js';

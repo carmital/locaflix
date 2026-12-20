@@ -117,15 +117,26 @@ public class GlobalExceptionHandler {
                 request);
     }
 
+    @ExceptionHandler(ConflictException.class)
+    public ProblemDetail handleConflict(
+            final ConflictException ex,
+            final HttpServletRequest request) {
+        log.debug("Conflict at path={}: {}", request.getRequestURI(), ex.getMessage());
+        return buildProblemDetail(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), "conflict", request);
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail handleAccessDenied(
             final AccessDeniedException ex,
             final HttpServletRequest request) {
         log.debug("Access denied at path={}: {}", request.getRequestURI(), ex.getMessage());
+        final String detail = (ex.getMessage() != null && !ex.getMessage().isBlank())
+                ? ex.getMessage()
+                : "Administrator privileges are required to access this resource.";
         return buildProblemDetail(
                 HttpStatus.FORBIDDEN,
                 "Forbidden",
-                "Administrator privileges are required to access this resource.",
+                detail,
                 "forbidden",
                 request);
     }

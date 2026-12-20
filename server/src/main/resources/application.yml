@@ -84,3 +84,22 @@ locaflix:
     reaper-interval-ms: 15000
     seek-ahead-threshold-segments: 4
     ffmpeg-binary: ${LOCAFLIX_FFMPEG_BIN:ffmpeg}
+  sso:
+    google:
+      enabled: ${LOCAFLIX_SSO_GOOGLE_ENABLED:false}
+      client-id: ${LOCAFLIX_SSO_GOOGLE_CLIENT_ID:}
+      issuer-uri: https://accounts.google.com
+      jwks-uri: https://www.googleapis.com/oauth2/v3/certs
+      authorization-endpoint: https://accounts.google.com/o/oauth2/v2/auth
+    microsoft:
+      enabled: ${LOCAFLIX_SSO_MICROSOFT_ENABLED:false}
+      client-id: ${LOCAFLIX_SSO_MICROSOFT_CLIENT_ID:}
+      issuer-uri: https://login.microsoftonline.com/common/v2.0
+      jwks-uri: https://login.microsoftonline.com/common/discovery/v2.0/keys
+      authorization-endpoint: https://login.microsoftonline.com/common/oauth2/v2.0/authorize
+    apple:
+      enabled: ${LOCAFLIX_SSO_APPLE_ENABLED:false}
+      client-id: ${LOCAFLIX_SSO_APPLE_CLIENT_ID:}
+      issuer-uri: https://appleid.apple.com
+      jwks-uri: https://appleid.apple.com/auth/keys
+      authorization-endpoint: https://appleid.apple.com/auth/authorize

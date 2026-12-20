@@ -1,9 +1,10 @@
-import { useState, type FormEvent, type ReactElement } from 'react';
+import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
 import {
   LocaflixApiError,
   useAuthStore,
   useConnectionStore,
   type LocaflixApiClient,
+  type SsoProviderDto,
 } from '@locaflix/core-sdk';
 import { ChevronDown, ChevronUp, Film, Globe, Loader2, Lock, Server, User, Zap } from 'lucide-react';
 import { webStorageAdapter } from '../lib/webStorage.js';
@@ -11,9 +12,14 @@ import { webStorageAdapter } from '../lib/webStorage.js';
 export interface LoginViewProps {
   apiClient: LocaflixApiClient;
   onLoginSuccess?: () => void;
+  onSsoSelect?: (provider: SsoProviderDto) => void;
 }
 
-export function LoginView({ apiClient, onLoginSuccess }: LoginViewProps): ReactElement {
+export function LoginView({
+  apiClient,
+  onLoginSuccess,
+  onSsoSelect,
+}: LoginViewProps): ReactElement {
   const storedLocal = useConnectionStore((s) => s.localAddress);
   const storedRemote = useConnectionStore((s) => s.remoteAddress);
   const connectionMode = useConnectionStore((s) => s.mode);
@@ -28,6 +34,41 @@ export function LoginView({ apiClient, onLoginSuccess }: LoginViewProps): ReactE
   const [showEndpoints, setShowEndpoints] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [ssoProviders, setSsoProviders] = useState<SsoProviderDto[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadProviders(): Promise<void> {
+      try {
+        const list = await apiClient.getSsoProviders();
+        if (active && Array.isArray(list)) {
+          setSsoProviders(list.filter((p) => p.enabled));
+        }
+      } catch {
+        // Gracefully hide SSO buttons when server has no SSO or is unreachable
+      }
+    }
+    void loadProviders();
+    return () => {
+      active = false;
+    };
+  }, [apiClient]);
+
+  function handleSsoClick(provider: SsoProviderDto): void {
+    if (onSsoSelect) {
+      onSsoSelect(provider);
+      return;
+    }
+    const redirectUri = `${window.location.origin}/auth/sso/callback`;
+    const params = new URLSearchParams({
+      client_id: provider.clientId,
+      redirect_uri: redirectUri,
+      response_type: 'id_token',
+      scope: 'openid email profile',
+      state: provider.provider,
+    });
+    window.location.assign(`${provider.authorizationEndpoint}?${params.toString()}`);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -195,6 +236,31 @@ export function LoginView({ apiClient, onLoginSuccess }: LoginViewProps): ReactE
             {isSubmitting ? 'Connecting…' : 'Sign In'}
           </button>
         </form>
+
+        {ssoProviders.length > 0 && (
+          <div className="mt-6 space-y-3" data-testid="sso-providers-section">
+            <div className="relative flex items-center justify-center">
+              <span className="w-full border-t border-white/10" />
+              <span className="bg-[#12121c] px-3 text-[11px] uppercase tracking-wider text-slate-400">
+                Or continue with
+              </span>
+              <span className="w-full border-t border-white/10" />
+            </div>
+            <div className="space-y-2">
+              {ssoProviders.map((provider) => (
+                <button
+                  key={provider.provider}
+                  type="button"
+                  data-testid={`sso-btn-${provider.provider.toLowerCase()}`}
+                  onClick={() => handleSsoClick(provider)}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition hover:border-white/30 hover:bg-white/10"
+                >
+                  Continue with {provider.displayName}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
     </main>
   );

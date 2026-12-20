@@ -38,6 +38,9 @@ public class AuthService {
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new InvalidCredentialsException("Invalid username or password.");
         }
+        if (!user.isActive()) {
+            throw new InvalidCredentialsException("This account has been suspended by the server administrator.");
+        }
 
         log.info("Authenticated user username={} role={}", user.getUsername(), user.getRole());
         return issueTokenResponse(user);
@@ -54,6 +57,9 @@ public class AuthService {
 
         final User user = userRepository.findById(principal.userId())
                 .orElseThrow(() -> new InvalidCredentialsException("User no longer exists."));
+        if (!user.isActive()) {
+            throw new InvalidCredentialsException("This account has been suspended by the server administrator.");
+        }
         return issueTokenResponse(user);
     }
 
@@ -81,6 +87,8 @@ public class AuthService {
                 .username(user.getUsername())
                 .displayName(user.getDisplayName())
                 .role(user.getRole())
+                .allowedContentScopes(user.getAllowedContentScopeList())
+                .maxAgeRating(user.getMaxAgeRating())
                 .build();
     }
 }

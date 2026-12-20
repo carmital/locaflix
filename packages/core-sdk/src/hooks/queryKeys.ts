@@ -38,4 +38,10 @@ export const adminKeys = {
   all: ['admin'] as const,
   config: () => ['admin', 'config'] as const,
   systemInfo: () => ['admin', 'system-info'] as const,
+  users: () => ['admin', 'users'] as const,
+  invites: () => ['admin', 'invites'] as const,
+};
+
+export const ssoKeys = {
+  providers: () => ['auth', 'sso', 'providers'] as const,
 };

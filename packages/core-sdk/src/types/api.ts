@@ -14,11 +14,35 @@ export interface HealthStatusResponse {
   virtualThreadsActive: boolean;
 }
 
+export type ContentScope = 'MOVIES' | 'TV_SHOWS' | 'KIDS';
+export type SsoProviderType = 'GOOGLE' | 'MICROSOFT' | 'APPLE';
+
 export interface UserProfileDto {
   id: number;
   username: string;
   displayName: string;
   role: string;
+  allowedContentScopes?: ContentScope[];
+  maxAgeRating?: string;
+}
+
+export interface SsoProviderDto {
+  provider: SsoProviderType;
+  displayName: string;
+  clientId: string;
+  authorizationEndpoint: string;
+  enabled: boolean;
+}
+
+export interface SsoCallbackRequest {
+  provider: SsoProviderType;
+  idToken: string;
+}
+
+export interface LinkedIdentityDto {
+  provider: SsoProviderType;
+  email: string | null;
+  linkedAt: string;
 }
 
 export interface LoginRequest {

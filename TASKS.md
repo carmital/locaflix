@@ -622,7 +622,7 @@ flowchart LR
 ### Phase 9: User Management, SSO (Google / Microsoft / Apple), Invite Links & Content RBAC
 
 #### `LFX-041` — Implement OAuth2 / OIDC SSO Sign-In (Google, Microsoft & Apple Accounts)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server`, `core-sdk`, `web` | **Depends On**: `LFX-012`, `LFX-031`
 - **Deliverables**:
   - Add Liquibase migration (`003-user-management-sso.yaml`) creating `user_identities` (`provider` in `GOOGLE | MICROSOFT | APPLE`, `provider_subject`, `email`, `linked_at`) and extending `users` with `email`, `status` (`ACTIVE | SUSPENDED`), `allowed_content_scopes` (`MOVIES`, `TV_SHOWS`, `KIDS`), and `max_age_rating`.

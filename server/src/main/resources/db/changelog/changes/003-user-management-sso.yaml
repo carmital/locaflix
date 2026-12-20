@@ -1,0 +1,86 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-user-management-sso-users-columns
+      author: locaflix
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  name: status
+                  type: VARCHAR(32)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: allowed_content_scopes
+                  type: VARCHAR(255)
+                  defaultValue: MOVIES,TV_SHOWS,KIDS
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_age_rating
+                  type: VARCHAR(32)
+                  defaultValue: ALL
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 003-user-management-sso-user-identities
+      author: locaflix
+      changes:
+        - createTable:
+            tableName: user_identities
+            columns:
+              - column:
+                  name: id
+                  type: ${id.type}
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: ${id.type}
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_identities_user
+                    referencedTableName: users
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: provider
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: provider_subject
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  name: linked_at
+                  type: ${timestamp.type}
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: user_identities
+            indexName: uq_user_identities_provider_subject
+            unique: true
+            columns:
+              - column:
+                  name: provider
+              - column:
+                  name: provider_subject
+        - createIndex:
+            tableName: user_identities
+            indexName: idx_user_identities_user_id
+            columns:
+              - column:
+                  name: user_id
