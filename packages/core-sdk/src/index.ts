@@ -11,3 +11,5 @@ export * from './hooks/queryKeys.js';
 export * from './hooks/useCatalog.js';
 export * from './hooks/usePlaybackHeartbeat.js';
 export * from './hooks/useDevicePairing.js';
+export * from './utils/vttParser.js';
+export * from './utils/formatters.js';

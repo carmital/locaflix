@@ -76,7 +76,7 @@ flowchart LR
 | **LFX-020** | `[x]` | Phase 4 | `core-sdk` | Scaffold `packages/core-sdk` with TypeScript DTOs & 5-platform capability profiles |
 | **LFX-021** | `[x]` | Phase 4 | `core-sdk` | Implement hybrid mDNS + HTTP probe `connectionManager.ts` & typed `LocaflixApiClient` |
 | **LFX-022** | `[x]` | Phase 4 | `core-sdk` | Implement shared Zustand stores & TanStack Query hooks (Catalog, Heartbeat, TV Pairing) |
-| **LFX-023** | `[ ]` | Phase 4 | `core-sdk` | Implement WebVTT `#xywh` storyboard parser & timecode/badge formatters |
+| **LFX-023** | `[x]` | Phase 4 | `core-sdk` | Implement WebVTT `#xywh` storyboard parser & timecode/badge formatters |
 | **LFX-024** | `[ ]` | Phase 5 | `web` | Scaffold `apps/web` (React 19, Vite, Tailwind dark theme), `LoginView` & `Navbar` |
 | **LFX-025** | `[ ]` | Phase 5 | `web` | Build `HeroBanner`, horizontal `MediaCarousel` rows & hover-zoom `MediaCard` |
 | **LFX-026** | `[ ]` | Phase 5 | `web` | Build `MediaDetailModal` (stream specs, episodes) & `PairTvModal` (6-digit TV approval) |
@@ -373,7 +373,7 @@ flowchart LR
 - **Commit**: `[LFX-022] feat(core-sdk): add Zustand stores and TanStack Query hooks for catalog, playback, and pairing`
 
 #### `LFX-023` — Implement WebVTT Storyboard Parser & Shared Formatting Utilities
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `core-sdk` | **Depends On**: `LFX-020`
 - **Deliverables**:
   - Implement `vttParser.ts` parsing `storyboard.vtt` `#xywh=x,y,w,h` cues and binary-searching hover timestamps in $O(\log n)$.
