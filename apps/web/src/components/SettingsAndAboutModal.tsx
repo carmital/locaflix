@@ -26,7 +26,8 @@ import { cn } from '../lib/cn.js';
 import { webStorageAdapter } from '../lib/webStorage.js';
 
 export const WEB_APP_VERSION = '0.1.0';
-export const LOCAFLIX_COPYRIGHT = '© 2026 Locaflix. All rights reserved.';
+export const LOCAFLIX_CREATOR = 'Tal Carmi';
+export const LOCAFLIX_COPYRIGHT = '© 2026 Locaflix by Tal Carmi. All rights reserved.';
 
 export type SettingsTab = 'playback' | 'connection' | 'about' | 'admin';
 
@@ -492,6 +493,9 @@ export function SettingsAndAboutModal({
                       </h3>
                       <p className="text-xs text-slate-300">
                         Self-Hosted Private 4K Media Streaming Engine
+                      </p>
+                      <p data-testid="about-creator" className="mt-1 text-xs font-medium text-red-300">
+                        Created by <span className="font-bold text-white">{LOCAFLIX_CREATOR}</span>
                       </p>
                     </div>
                   </div>

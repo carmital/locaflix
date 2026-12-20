@@ -9,6 +9,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   LOCAFLIX_COPYRIGHT,
+  LOCAFLIX_CREATOR,
   SettingsAndAboutModal,
   WEB_APP_VERSION,
 } from '../components/SettingsAndAboutModal.js';
@@ -101,6 +102,7 @@ describe('SettingsAndAboutModal', () => {
       expect(screen.getByTestId('about-server-version')).toHaveTextContent('v0.1.0-SNAPSHOT');
     });
     expect(screen.getByText('Cinema NAS')).toBeInTheDocument();
+    expect(screen.getByTestId('about-creator')).toHaveTextContent(`Created by ${LOCAFLIX_CREATOR}`);
     expect(screen.getByText('Spring Boot 4.1 & Java 25 LTS')).toBeInTheDocument();
     expect(screen.getByText(LOCAFLIX_COPYRIGHT)).toBeInTheDocument();
 
