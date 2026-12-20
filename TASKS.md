@@ -71,7 +71,7 @@ flowchart LR
 | **LFX-015** | `[x]` | Phase 2 | `server` | Implement TV 10-foot QR / 6-digit PIN `DevicePairingService` & endpoints |
 | **LFX-016** | `[x]` | Phase 3 | `server` | Build `TranscodingService` supervisor (`-c:v copy` fMP4 Remux, GPU HLS & `-ss` seek) |
 | **LFX-017** | `[x]` | Phase 3 | `server` | Build `HlsController` serving virtual VOD `.m3u8`, `init.mp4`, and `.ts`/`.m4s` segments |
-| **LFX-018** | `[ ]` | Phase 3 | `server` | Implement `SubtitleService` & `SubtitleController` (SRT & embedded MKV -> WebVTT) |
+| **LFX-018** | `[x]` | Phase 3 | `server` | Implement `SubtitleService` & `SubtitleController` (SRT & embedded MKV -> WebVTT) |
 | **LFX-019** | `[ ]` | Phase 3 | `server` | Implement `ArtworkService` & `StoryboardService` (posters, backdrops & VTT scrub sprites) |
 | **LFX-020** | `[ ]` | Phase 4 | `core-sdk` | Scaffold `packages/core-sdk` with TypeScript DTOs & 5-platform capability profiles |
 | **LFX-021** | `[ ]` | Phase 4 | `core-sdk` | Implement hybrid mDNS + HTTP probe `connectionManager.ts` & typed `LocaflixApiClient` |
@@ -312,7 +312,7 @@ flowchart LR
 - **Commit**: `[LFX-017] feat(server): implement HlsController for adaptive playlists and fMP4/TS segments`
 
 #### `LFX-018` — Implement WebVTT Subtitle Extraction & Conversion Pipeline
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-007`, `LFX-013`
 - **Deliverables**:
   - Implement pure-Java `.srt` -> `.vtt` converter (`SrtToWebVttConverter`) for external subtitle files and `StructuredTaskScope` `ffmpeg` extractor for embedded MKV/MP4 subtitle streams, cached on disk.
