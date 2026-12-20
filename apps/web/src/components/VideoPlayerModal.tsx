@@ -1,0 +1,611 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import Hls from 'hls.js';
+import {
+  formatStreamingModeBadge,
+  formatTimecode,
+  usePlaybackHeartbeat,
+  usePlayerStore,
+  useStreamSession,
+  type LocaflixApiClient,
+  type MediaItem,
+  type QualityOption,
+} from '@locaflix/core-sdk';
+import {
+  Loader2,
+  Maximize,
+  Minimize,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+  Settings,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import { cn } from '../lib/cn.js';
+
+export interface VideoPlayerModalProps {
+  item: MediaItem;
+  apiClient: LocaflixApiClient;
+  startFromBeginning?: boolean;
+  onClose: () => void;
+}
+
+const SEEK_STEP_SECONDS = 10;
+const CONTROLS_HIDE_DELAY_MS = 3_500;
+
+interface QualityMenuItem {
+  id: QualityOption;
+  label: string;
+}
+
+export function resolvePlaybackUrl(
+  apiClient: LocaflixApiClient,
+  item: MediaItem,
+  quality: QualityOption,
+  streamToken: string,
+): { url: string; engine: 'direct' | 'hls' } {
+  if (quality === 'original' && item.streamingMode === 'DIRECT_PLAY') {
+    return {
+      url: apiClient.buildAuthenticatedMediaUrl(item.streamUrl, streamToken),
+      engine: 'direct',
+    };
+  }
+
+  if (quality === '1080p' || quality === '720p' || quality === '480p') {
+    return {
+      url: apiClient.buildAuthenticatedMediaUrl(
+        `/api/v1/media/${item.id}/hls/${quality}/index.m3u8?mode=transcode`,
+        streamToken,
+      ),
+      engine: 'hls',
+    };
+  }
+
+  if (item.streamingMode === 'DIRECT_STREAM_REMUX' || item.streamingMode === 'HLS_TRANSCODE') {
+    return {
+      url: apiClient.buildAuthenticatedMediaUrl(item.streamUrl, streamToken),
+      engine: 'hls',
+    };
+  }
+
+  return {
+    url: apiClient.buildAuthenticatedMediaUrl(
+      `/api/v1/media/${item.id}/hls/master.m3u8?mode=transcode`,
+      streamToken,
+    ),
+    engine: 'hls',
+  };
+}
+
+export function VideoPlayerModal({
+  item,
+  apiClient,
+  startFromBeginning = false,
+  onClose,
+}: VideoPlayerModalProps): ReactElement {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const hlsRef = useRef<Hls | null>(null);
+  const initialSeekDoneRef = useRef(false);
+
+  const openMedia = usePlayerStore((s) => s.openMedia);
+  const setStreamSession = usePlayerStore((s) => s.setStreamSession);
+  const closePlayer = usePlayerStore((s) => s.closePlayer);
+  const setPlaying = usePlayerStore((s) => s.setPlaying);
+  const setProgress = usePlayerStore((s) => s.setProgress);
+  const setQuality = usePlayerStore((s) => s.setQuality);
+  const toggleMute = usePlayerStore((s) => s.toggleMute);
+  const setVolume = usePlayerStore((s) => s.setVolume);
+  const setError = usePlayerStore((s) => s.setError);
+
+  const isPlaying = usePlayerStore((s) => s.isPlaying);
+  const isMuted = usePlayerStore((s) => s.isMuted);
+  const volume = usePlayerStore((s) => s.volume);
+  const currentTime = usePlayerStore((s) => s.currentTimeSeconds);
+  const duration = usePlayerStore((s) => s.durationSeconds);
+  const selectedQuality = usePlayerStore((s) => s.selectedQuality);
+  const effectiveMode = usePlayerStore((s) => s.effectiveStreamingMode);
+  const errorMessage = usePlayerStore((s) => s.errorMessage);
+
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const streamSessionQuery = useStreamSession(apiClient, item.id);
+  const streamToken = streamSessionQuery.data?.streamToken ?? null;
+
+  const targetResumeSeconds =
+    !startFromBeginning && item.resumePositionSeconds !== null && item.resumePositionSeconds > 10
+      ? item.resumePositionSeconds
+      : 0;
+
+  useEffect(() => {
+    initialSeekDoneRef.current = false;
+    openMedia(item, null, null);
+    return () => {
+      closePlayer();
+    };
+  }, [item, openMedia, closePlayer]);
+
+  useEffect(() => {
+    if (streamSessionQuery.data) {
+      setStreamSession(streamSessionQuery.data.streamToken, streamSessionQuery.data.expiresAt);
+    }
+  }, [streamSessionQuery.data, setStreamSession]);
+
+  const getPositionSeconds = useCallback((): number => {
+    return videoRef.current?.currentTime ?? usePlayerStore.getState().currentTimeSeconds;
+  }, []);
+
+  const getDurationSeconds = useCallback((): number => {
+    const videoDuration = videoRef.current?.duration;
+    if (videoDuration !== undefined && Number.isFinite(videoDuration) && videoDuration > 0) {
+      return videoDuration;
+    }
+    return item.durationSeconds;
+  }, [item.durationSeconds]);
+
+  const { flushHeartbeat } = usePlaybackHeartbeat(apiClient, {
+    mediaId: item.id,
+    isPlaying,
+    getPositionSeconds,
+    getDurationSeconds,
+  });
+
+  const handleClose = useCallback((): void => {
+    void flushHeartbeat();
+    onClose();
+  }, [flushHeartbeat, onClose]);
+
+  const resolvedSource = useMemo(() => {
+    if (!streamToken) {
+      return null;
+    }
+    return resolvePlaybackUrl(apiClient, item, selectedQuality, streamToken);
+  }, [apiClient, item, selectedQuality, streamToken]);
+
+  // Attach Direct Play <video src> or Hls.js instance and clean up deterministically
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !resolvedSource) {
+      return;
+    }
+
+    setError(null);
+    if (hlsRef.current) {
+      hlsRef.current.destroy();
+      hlsRef.current = null;
+    }
+
+    if (resolvedSource.engine === 'direct') {
+      video.src = resolvedSource.url;
+      video.load();
+    } else if (Hls.isSupported()) {
+      const hls = new Hls({
+        enableWorker: true,
+        lowLatencyMode: false,
+      });
+      hlsRef.current = hls;
+      hls.loadSource(resolvedSource.url);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) {
+          setError(`Playback error (${data.details})`);
+        }
+      });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = resolvedSource.url;
+      video.load();
+    } else {
+      setError('HLS playback is not supported in this browser.');
+    }
+
+    return () => {
+      if (hlsRef.current) {
+        hlsRef.current.destroy();
+        hlsRef.current = null;
+      }
+    };
+  }, [resolvedSource, setError]);
+
+  const togglePlayPause = useCallback((): void => {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+    if (video.paused) {
+      void video.play().catch(() => {
+        // Autoplay or jsdom play rejection
+      });
+      setPlaying(true);
+    } else {
+      video.pause();
+      setPlaying(false);
+      void flushHeartbeat();
+    }
+  }, [flushHeartbeat, setPlaying]);
+
+  const seekBy = useCallback(
+    (deltaSeconds: number): void => {
+      const video = videoRef.current;
+      if (!video) {
+        return;
+      }
+      const total = getDurationSeconds();
+      const next = Math.min(total > 0 ? total : Number.MAX_SAFE_INTEGER, Math.max(0, video.currentTime + deltaSeconds));
+      video.currentTime = next;
+      setProgress(next, total);
+      void flushHeartbeat(next, total);
+    },
+    [flushHeartbeat, getDurationSeconds, setProgress],
+  );
+
+  const seekTo = useCallback(
+    (targetSeconds: number): void => {
+      const video = videoRef.current;
+      if (!video) {
+        return;
+      }
+      const total = getDurationSeconds();
+      const clamped = Math.min(total > 0 ? total : targetSeconds, Math.max(0, targetSeconds));
+      video.currentTime = clamped;
+      setProgress(clamped, total);
+      void flushHeartbeat(clamped, total);
+    },
+    [flushHeartbeat, getDurationSeconds, setProgress],
+  );
+
+  const handleToggleFullscreen = useCallback((): void => {
+    const container = containerRef.current;
+    if (!container) {
+      return;
+    }
+    if (document.fullscreenElement) {
+      void document.exitFullscreen?.();
+      setIsFullscreen(false);
+    } else {
+      void container.requestFullscreen?.();
+      setIsFullscreen(true);
+    }
+  }, []);
+
+  // Cinema keyboard shortcuts
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+        return;
+      }
+      switch (event.key) {
+        case ' ':
+        case 'k':
+        case 'K':
+          event.preventDefault();
+          togglePlayPause();
+          break;
+        case 'j':
+        case 'J':
+        case 'ArrowLeft':
+          event.preventDefault();
+          seekBy(-SEEK_STEP_SECONDS);
+          break;
+        case 'l':
+        case 'L':
+        case 'ArrowRight':
+          event.preventDefault();
+          seekBy(SEEK_STEP_SECONDS);
+          break;
+        case 'm':
+        case 'M':
+          event.preventDefault();
+          toggleMute();
+          if (videoRef.current) {
+            videoRef.current.muted = !usePlayerStore.getState().isMuted;
+          }
+          break;
+        case 'f':
+        case 'F':
+          event.preventDefault();
+          handleToggleFullscreen();
+          break;
+        case 'Escape':
+          event.preventDefault();
+          handleClose();
+          break;
+        default:
+          break;
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [handleClose, handleToggleFullscreen, seekBy, toggleMute, togglePlayPause]);
+
+  // Auto-hide controls while playing
+  useEffect(() => {
+    if (!isPlaying) {
+      setControlsVisible(true);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setControlsVisible(false);
+    }, CONTROLS_HIDE_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isPlaying, controlsVisible]);
+
+  // Sync volume/mute to DOM <video>
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+    video.muted = isMuted;
+    video.volume = volume;
+  }, [isMuted, volume]);
+
+  const qualityOptions: readonly QualityMenuItem[] = useMemo(() => {
+    const list: QualityMenuItem[] = [];
+    if (item.streamingMode === 'DIRECT_PLAY') {
+      list.push({ id: 'original', label: 'Original (Direct Play)' });
+    }
+    list.push(
+      { id: 'auto', label: 'Auto (HLS)' },
+      { id: '1080p', label: '1080p' },
+      { id: '720p', label: '720p' },
+      { id: '480p', label: '480p' },
+    );
+    return list;
+  }, [item.streamingMode]);
+
+  const progressRatio = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+
+  return (
+    <div
+      ref={containerRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Playing ${item.title}`}
+      onMouseMove={() => setControlsVisible(true)}
+      className="fixed inset-0 z-50 flex flex-col bg-black"
+    >
+      {/* Top Bar */}
+      <div
+        className={cn(
+          'pointer-events-auto absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-gradient-to-b from-black/90 via-black/50 to-transparent px-6 py-4 transition-opacity duration-300',
+          controlsVisible ? 'opacity-100' : 'opacity-0',
+        )}
+      >
+        <div className="flex items-center gap-3">
+          <h2 className="text-base font-bold text-white sm:text-lg">{item.title}</h2>
+          {effectiveMode && (
+            <span
+              data-testid="player-engine-badge"
+              className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-slate-200"
+            >
+              {formatStreamingModeBadge(effectiveMode)}
+            </span>
+          )}
+          {targetResumeSeconds > 0 && (
+            <button
+              type="button"
+              onClick={() => seekTo(0)}
+              className="rounded-md border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:bg-white/20"
+            >
+              Start Over
+            </button>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Close player"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-red-600"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Video Surface */}
+      <div className="relative flex flex-1 items-center justify-center bg-black">
+        {streamSessionQuery.isLoading && (
+          <div className="flex items-center gap-2 text-sm text-slate-300">
+            <Loader2 className="h-5 w-5 animate-spin text-red-500" aria-hidden="true" />
+            <span>Authorizing stream session…</span>
+          </div>
+        )}
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="z-30 rounded-xl border border-red-500/40 bg-red-950/80 px-5 py-3 text-sm text-red-200"
+          >
+            {errorMessage}
+          </div>
+        )}
+
+        <video
+          ref={videoRef}
+          data-testid="locaflix-video-element"
+          playsInline
+          crossOrigin="anonymous"
+          onClick={togglePlayPause}
+          onLoadedMetadata={(e) => {
+            const video = e.currentTarget;
+            if (!initialSeekDoneRef.current && targetResumeSeconds > 0) {
+              initialSeekDoneRef.current = true;
+              video.currentTime = targetResumeSeconds;
+            }
+            setProgress(video.currentTime, video.duration || item.durationSeconds);
+          }}
+          onPlay={() => setPlaying(true)}
+          onPause={() => {
+            setPlaying(false);
+            void flushHeartbeat();
+          }}
+          onSeeked={() => {
+            void flushHeartbeat();
+          }}
+          onTimeUpdate={(e) => {
+            const video = e.currentTarget;
+            setProgress(video.currentTime, video.duration || item.durationSeconds);
+          }}
+          className="h-full max-h-screen w-full object-contain"
+        />
+      </div>
+
+      {/* Bottom Controls */}
+      <div
+        className={cn(
+          'pointer-events-auto absolute inset-x-0 bottom-0 z-20 space-y-3 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-6 pb-5 pt-10 transition-opacity duration-300',
+          controlsVisible ? 'opacity-100' : 'opacity-0',
+        )}
+      >
+        {/* Scrub Bar */}
+        <div className="flex items-center gap-3">
+          <span className="w-14 font-mono text-xs text-slate-300">
+            {formatTimecode(currentTime)}
+          </span>
+          <input
+            type="range"
+            aria-label="Seek timeline"
+            min={0}
+            max={duration > 0 ? duration : 100}
+            step={1}
+            value={Math.min(duration > 0 ? duration : 100, currentTime)}
+            onChange={(e) => seekTo(Number(e.target.value))}
+            className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-white/25 accent-red-600"
+            style={{
+              background: `linear-gradient(to right, #e50914 ${progressRatio}%, rgba(255,255,255,0.25) ${progressRatio}%)`,
+            }}
+          />
+          <span className="w-14 text-right font-mono text-xs text-slate-400">
+            {formatTimecode(duration)}
+          </span>
+        </div>
+
+        {/* Control Buttons */}
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={togglePlayPause}
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition hover:bg-red-500 hover:text-white"
+            >
+              {isPlaying ? (
+                <Pause className="h-5 w-5 fill-current" aria-hidden="true" />
+              ) : (
+                <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => seekBy(-SEEK_STEP_SECONDS)}
+              aria-label="Rewind 10 seconds"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-200 transition hover:bg-white/10"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => seekBy(SEEK_STEP_SECONDS)}
+              aria-label="Forward 10 seconds"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-200 transition hover:bg-white/10"
+            >
+              <RotateCw className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={isMuted ? 'Unmute' : 'Mute'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-200 transition hover:bg-white/10"
+            >
+              {isMuted ? (
+                <VolumeX className="h-4 w-4 text-red-400" aria-hidden="true" />
+              ) : (
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+
+            <input
+              type="range"
+              aria-label="Volume"
+              min={0}
+              max={1}
+              step={0.05}
+              value={isMuted ? 0 : volume}
+              onChange={(e) => setVolume(Number(e.target.value))}
+              className="hidden w-20 cursor-pointer accent-red-600 sm:block"
+            />
+          </div>
+
+          <div className="relative flex items-center gap-2">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setQualityMenuOpen((prev) => !prev)}
+                aria-label="Quality settings"
+                aria-expanded={qualityMenuOpen}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+              >
+                <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="uppercase">{selectedQuality}</span>
+              </button>
+
+              {qualityMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Select video quality"
+                  className="absolute bottom-11 right-0 z-30 w-48 rounded-xl border border-white/15 bg-[#12121d]/95 p-1.5 shadow-2xl backdrop-blur-xl"
+                >
+                  {qualityOptions.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selectedQuality === option.id}
+                      onClick={() => {
+                        setQuality(option.id);
+                        setQualityMenuOpen(false);
+                      }}
+                      className={cn(
+                        'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition',
+                        selectedQuality === option.id
+                          ? 'bg-red-600 text-white'
+                          : 'text-slate-200 hover:bg-white/10',
+                      )}
+                    >
+                      <span>{option.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleToggleFullscreen}
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-200 transition hover:bg-white/10"
+            >
+              {isFullscreen ? (
+                <Minimize className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Maximize className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

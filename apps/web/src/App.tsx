@@ -14,6 +14,7 @@ import { MediaCarousel } from './components/MediaCarousel.js';
 import { MediaDetailModal } from './components/MediaDetailModal.js';
 import { Navbar, type LibraryCategory } from './components/Navbar.js';
 import { PairTvModal } from './components/PairTvModal.js';
+import { VideoPlayerModal } from './components/VideoPlayerModal.js';
 import { getDefaultServerEndpoints, webApiClient } from './lib/apiClient.js';
 import { webStorageAdapter } from './lib/webStorage.js';
 
@@ -36,7 +37,10 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
   const [searchQuery, setSearchQuery] = useState('');
   const [pairTvOpen, setPairTvOpen] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
-  const [playingMedia, setPlayingMedia] = useState<MediaItem | null>(null);
+  const [playingSession, setPlayingSession] = useState<{
+    item: MediaItem;
+    startFromBeginning: boolean;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -107,7 +111,7 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
             {catalogQuery.data.featuredHero && searchQuery.trim().length === 0 && (
               <HeroBanner
                 item={catalogQuery.data.featuredHero}
-                onPlay={setPlayingMedia}
+                onPlay={(item) => setPlayingSession({ item, startFromBeginning: false })}
                 onMoreInfo={setSelectedMedia}
               />
             )}
@@ -119,7 +123,7 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
                 items={catalogQuery.data.continueWatching}
                 showProgress
                 onSelectItem={setSelectedMedia}
-                onPlayItem={setPlayingMedia}
+                onPlayItem={(item) => setPlayingSession({ item, startFromBeginning: false })}
               />
             )}
 
@@ -147,7 +151,7 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
                     title={row.title}
                     items={filteredItems}
                     onSelectItem={setSelectedMedia}
-                    onPlayItem={setPlayingMedia}
+                    onPlayItem={(item) => setPlayingSession({ item, startFromBeginning: false })}
                   />
                 );
               })}
@@ -164,8 +168,6 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
             )}
           </>
         )}
-
-        {playingMedia && <span className="sr-only">{playingMedia.title}</span>}
       </main>
 
       {selectedMedia && (
@@ -173,10 +175,19 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
           item={selectedMedia}
           apiClient={apiClient}
           onClose={() => setSelectedMedia(null)}
-          onPlay={(mediaItem) => {
+          onPlay={(mediaItem, startFromBeginning = false) => {
             setSelectedMedia(null);
-            setPlayingMedia(mediaItem);
+            setPlayingSession({ item: mediaItem, startFromBeginning });
           }}
+        />
+      )}
+
+      {playingSession && (
+        <VideoPlayerModal
+          item={playingSession.item}
+          apiClient={apiClient}
+          startFromBeginning={playingSession.startFromBeginning}
+          onClose={() => setPlayingSession(null)}
         />
       )}
 

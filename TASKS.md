@@ -80,7 +80,7 @@ flowchart LR
 | **LFX-024** | `[x]` | Phase 5 | `web` | Scaffold `apps/web` (React 19, Vite, Tailwind dark theme), `LoginView` & `Navbar` |
 | **LFX-025** | `[x]` | Phase 5 | `web` | Build `HeroBanner`, horizontal `MediaCarousel` rows & hover-zoom `MediaCard` |
 | **LFX-026** | `[x]` | Phase 5 | `web` | Build `MediaDetailModal` (stream specs, episodes) & `PairTvModal` (6-digit TV approval) |
-| **LFX-027** | `[ ]` | Phase 5 | `web` | Build `VideoPlayerModal` (`<video>` Direct Play + `Hls.js`, keyboard shortcuts, quality) |
+| **LFX-027** | `[x]` | Phase 5 | `web` | Build `VideoPlayerModal` (`<video>` Direct Play + `Hls.js`, keyboard shortcuts, quality) |
 | **LFX-028** | `[ ]` | Phase 5 | `web` | Build `StoryboardScrubber` hover preview thumbnails & dynamic WebVTT subtitle switcher |
 | **LFX-029** | `[ ]` | Phase 5 | `e2e` | Build Playwright full-stack E2E suite for Web + Server (`e2e/web`) |
 | **LFX-030** | `[ ]` | Phase 6 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
@@ -418,7 +418,7 @@ flowchart LR
 - **Commit**: `[LFX-026] feat(web): build MediaDetailModal and PairTvModal with RTL and MSW tests`
 
 #### `LFX-027` — Build Custom `VideoPlayerModal` (Direct Play `<video>` + `Hls.js` Engine)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `web` | **Depends On**: `LFX-026`
 - **Deliverables**:
   - Build `VideoPlayerModal.tsx` supporting native HTML5 `<video>` byte-range streaming for `DIRECT_PLAY` and `Hls.js` for `DIRECT_STREAM_REMUX` / `HLS_TRANSCODE` (with native HLS fallback on Safari).
