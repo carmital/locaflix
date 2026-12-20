@@ -77,7 +77,7 @@ flowchart LR
 | **LFX-021** | `[x]` | Phase 4 | `core-sdk` | Implement hybrid mDNS + HTTP probe `connectionManager.ts` & typed `LocaflixApiClient` |
 | **LFX-022** | `[x]` | Phase 4 | `core-sdk` | Implement shared Zustand stores & TanStack Query hooks (Catalog, Heartbeat, TV Pairing) |
 | **LFX-023** | `[x]` | Phase 4 | `core-sdk` | Implement WebVTT `#xywh` storyboard parser & timecode/badge formatters |
-| **LFX-024** | `[ ]` | Phase 5 | `web` | Scaffold `apps/web` (React 19, Vite, Tailwind dark theme), `LoginView` & `Navbar` |
+| **LFX-024** | `[x]` | Phase 5 | `web` | Scaffold `apps/web` (React 19, Vite, Tailwind dark theme), `LoginView` & `Navbar` |
 | **LFX-025** | `[ ]` | Phase 5 | `web` | Build `HeroBanner`, horizontal `MediaCarousel` rows & hover-zoom `MediaCard` |
 | **LFX-026** | `[ ]` | Phase 5 | `web` | Build `MediaDetailModal` (stream specs, episodes) & `PairTvModal` (6-digit TV approval) |
 | **LFX-027** | `[ ]` | Phase 5 | `web` | Build `VideoPlayerModal` (`<video>` Direct Play + `Hls.js`, keyboard shortcuts, quality) |
@@ -387,7 +387,7 @@ flowchart LR
 ### Phase 5: React 19 Web Client (`apps/web`) & Full-Stack Playwright E2E
 
 #### `LFX-024` — Scaffold `apps/web` (React 19, Vite, Tailwind Dark Theme), `LoginView` & `Navbar`
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `web` | **Depends On**: `LFX-022`
 - **Deliverables**:
   - Scaffold `apps/web` with React 19, Vite, Tailwind CSS dark cinema palette (`#0a0a0f` obsidian surfaces, crimson/amber accents), Lucide icons, and `@locaflix/core-sdk`.

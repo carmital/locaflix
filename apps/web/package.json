@@ -1,0 +1,39 @@
+{
+  "name": "@locaflix/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run --passWithNoTests --exclude \"**/*.test.tsx\" --exclude \"**/*.integration.test.*\"",
+    "test:component": "vitest run --passWithNoTests --exclude \"**/*.integration.test.*\" .test.tsx",
+    "test:integration": "vitest run --passWithNoTests .integration.test."
+  },
+  "dependencies": {
+    "@locaflix/core-sdk": "*",
+    "@tanstack/react-query": "^5.90.0",
+    "hls.js": "^1.6.10",
+    "lucide-react": "^0.540.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.12",
+    "@testing-library/jest-dom": "^6.6.4",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "jsdom": "^26.1.0",
+    "msw": "^2.10.0",
+    "tailwindcss": "^4.1.12",
+    "typescript": "^5.8.3",
+    "vite": "^7.1.0",
+    "vitest": "^3.2.4"
+  }
+}
