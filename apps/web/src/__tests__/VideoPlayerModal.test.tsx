@@ -102,7 +102,7 @@ describe('VideoPlayerModal', () => {
     });
     const onClose = vi.fn();
 
-    render(
+    const { unmount } = render(
       <QueryClientProvider client={queryClient}>
         <VideoPlayerModal item={DIRECT_PLAY_MEDIA} apiClient={apiClient} onClose={onClose} />
       </QueryClientProvider>,
@@ -124,11 +124,15 @@ describe('VideoPlayerModal', () => {
     expect(usePlayerStore.getState().isMuted).toBe(true);
 
     fireEvent.keyDown(window, { key: 'Escape' });
+    unmount();
 
-    // Assert
+    // Assert: every flushed progress call preserves positionSeconds=10 (never clobbered to 0 on unmount)
     await waitFor(() => {
       expect(progressSpy).toHaveBeenCalled();
     });
+    for (const [payload] of progressSpy.mock.calls) {
+      expect(payload.positionSeconds).toBe(10);
+    }
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

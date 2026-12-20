@@ -90,6 +90,8 @@ export function VideoPlayerModal({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
   const initialSeekDoneRef = useRef(false);
+  const lastKnownPositionRef = useRef(0);
+  const flushedOnCloseRef = useRef(false);
 
   const openMedia = usePlayerStore((s) => s.openMedia);
   const setStreamSession = usePlayerStore((s) => s.setStreamSession);
@@ -127,11 +129,13 @@ export function VideoPlayerModal({
 
   useEffect(() => {
     initialSeekDoneRef.current = false;
+    flushedOnCloseRef.current = false;
+    lastKnownPositionRef.current = targetResumeSeconds;
     openMedia(item, null, null);
     return () => {
       closePlayer();
     };
-  }, [item, openMedia, closePlayer]);
+  }, [item, targetResumeSeconds, openMedia, closePlayer]);
 
   useEffect(() => {
     if (streamSessionQuery.data) {
@@ -142,9 +146,10 @@ export function VideoPlayerModal({
   const getPositionSeconds = useCallback((): number => {
     const video = videoRef.current;
     if (video && video.readyState >= 1) {
+      lastKnownPositionRef.current = video.currentTime;
       return video.currentTime;
     }
-    return usePlayerStore.getState().currentTimeSeconds;
+    return lastKnownPositionRef.current;
   }, []);
 
   const getDurationSeconds = useCallback((): number => {
@@ -163,9 +168,12 @@ export function VideoPlayerModal({
   });
 
   const handleClose = useCallback((): void => {
-    void flushHeartbeat();
+    if (!flushedOnCloseRef.current) {
+      flushedOnCloseRef.current = true;
+      void flushHeartbeat(getPositionSeconds(), getDurationSeconds());
+    }
     onClose();
-  }, [flushHeartbeat, onClose]);
+  }, [flushHeartbeat, getDurationSeconds, getPositionSeconds, onClose]);
 
   const resolvedSource = useMemo(() => {
     if (!streamToken) {
@@ -242,12 +250,14 @@ export function VideoPlayerModal({
         return;
       }
       const total = getDurationSeconds();
-      const next = Math.min(total > 0 ? total : Number.MAX_SAFE_INTEGER, Math.max(0, video.currentTime + deltaSeconds));
+      const current = getPositionSeconds();
+      const next = Math.min(total > 0 ? total : Number.MAX_SAFE_INTEGER, Math.max(0, current + deltaSeconds));
+      lastKnownPositionRef.current = next;
       video.currentTime = next;
       setProgress(next, total);
       void flushHeartbeat(next, total);
     },
-    [flushHeartbeat, getDurationSeconds, setProgress],
+    [flushHeartbeat, getDurationSeconds, getPositionSeconds, setProgress],
   );
 
   const seekTo = useCallback(
@@ -258,6 +268,7 @@ export function VideoPlayerModal({
       }
       const total = getDurationSeconds();
       const clamped = Math.min(total > 0 ? total : targetSeconds, Math.max(0, targetSeconds));
+      lastKnownPositionRef.current = clamped;
       video.currentTime = clamped;
       setProgress(clamped, total);
       void flushHeartbeat(clamped, total);
@@ -462,15 +473,14 @@ export function VideoPlayerModal({
           onClick={togglePlayPause}
           onLoadedMetadata={(e) => {
             const video = e.currentTarget;
-            const pendingSeek = Math.max(
-              targetResumeSeconds,
-              usePlayerStore.getState().currentTimeSeconds,
-            );
+            const pendingSeek = Math.max(targetResumeSeconds, lastKnownPositionRef.current);
             if (!initialSeekDoneRef.current && pendingSeek > 0) {
               initialSeekDoneRef.current = true;
-              video.currentTime = Math.min(video.duration || pendingSeek, pendingSeek);
+              const clamped = Math.min(video.duration || pendingSeek, pendingSeek);
+              lastKnownPositionRef.current = clamped;
+              video.currentTime = clamped;
             }
-            setProgress(video.currentTime, video.duration || item.durationSeconds);
+            setProgress(lastKnownPositionRef.current, video.duration || item.durationSeconds);
           }}
           onPlay={() => setPlaying(true)}
           onPause={() => {
@@ -482,7 +492,10 @@ export function VideoPlayerModal({
           }}
           onTimeUpdate={(e) => {
             const video = e.currentTarget;
-            setProgress(video.currentTime, video.duration || item.durationSeconds);
+            if (video.readyState >= 1) {
+              lastKnownPositionRef.current = video.currentTime;
+            }
+            setProgress(lastKnownPositionRef.current, video.duration || item.durationSeconds);
           }}
           className="h-full max-h-screen w-full object-contain"
         >
