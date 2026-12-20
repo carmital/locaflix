@@ -90,7 +90,7 @@ flowchart LR
 | **LFX-032** | `[x]` | Phase 6 | `web`, `e2e` | Build Admin-only Server Configuration Portal UI & RBAC Playwright E2E suite |
 | **LFX-033** | `[x]` | Phase 7 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
 | **LFX-034** | `[x]` | Phase 7 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
-| **LFX-035** | `[ ]` | Phase 7 | `mobile` | Build `MobilePlayerScreen` (`AVPlayer`/`ExoPlayer`, gestures, PiP, AirPlay & heartbeats) |
+| **LFX-035** | `[x]` | Phase 7 | `mobile` | Build `MobilePlayerScreen` (`AVPlayer`/`ExoPlayer`, gestures, PiP, AirPlay & heartbeats) |
 | **LFX-036** | `[ ]` | Phase 7 | `mobile` | Build `QrPairScannerScreen` for instant TV login & Mobile Maestro E2E flows |
 | **LFX-037** | `[ ]` | Phase 8 | `tv` | Scaffold `apps/tv` (`react-native-tvos` Android TV & Apple TV) & `TvPairingScreen` |
 | **LFX-038** | `[ ]` | Phase 8 | `tv` | Build 10-foot spatial focus navigation (`TvSidebar`, `TvFocusRail`, `TvFocusableCard`) |
@@ -531,7 +531,7 @@ flowchart LR
 - **Commit**: `[LFX-034] feat(mobile): build touch-optimized MobileHomeScreen and MobileDetailScreen`
 
 #### `LFX-035` — Build `MobilePlayerScreen` (`AVPlayer` / `ExoPlayer`, Gestures & PiP)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `mobile` | **Depends On**: `LFX-034`
 - **Deliverables**:
   - Build `MobilePlayerScreen.tsx` wrapping `react-native-video` configured for `AVPlayer` on iOS (Direct Play MP4 & fMP4 HLS Remux, Picture-in-Picture, AirPlay) and `Media3/ExoPlayer` on Android (Direct Play MKV/MP4 byte-range streaming).
