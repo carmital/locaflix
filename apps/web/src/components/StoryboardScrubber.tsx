@@ -121,12 +121,12 @@ export function StoryboardScrubber({
         <div className="pointer-events-none relative h-1.5 w-full rounded-full bg-white/25">
           <div
             data-testid="storyboard-progress-fill"
-            className="absolute inset-y-0 left-0 rounded-full bg-[#e50914]"
+            className="absolute inset-y-0 left-0 rounded-full bg-[#e50914] will-change-[width]"
             style={{ width: `${progressRatio}%` }}
           />
           <div
             data-testid="storyboard-progress-thumb"
-            className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e50914] shadow-md ring-2 ring-white/85 transition-transform duration-150 group-hover:scale-125"
+            className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e50914] shadow-md ring-2 ring-white/85 transition-transform duration-150 will-change-[left] group-hover:scale-125"
             style={{ left: `${progressRatio}%` }}
           />
         </div>

@@ -464,6 +464,33 @@ export function VideoPlayerModal({
     };
   }, [clearHideControlsTimer, qualityMenuOpen, scheduleControlsHide, subtitleMenuOpen]);
 
+  // 60fps smooth timeline updates while playing (HTML5 timeupdate only fires ~4x/sec)
+  useEffect(() => {
+    if (!isPlaying || typeof window.requestAnimationFrame !== 'function') {
+      return;
+    }
+
+    let rafId = 0;
+    const tick = (): void => {
+      const video = videoRef.current;
+      if (video && video.readyState >= 1) {
+        const nextTime = video.currentTime;
+        const nextDuration =
+          Number.isFinite(video.duration) && video.duration > 0
+            ? video.duration
+            : item.durationSeconds;
+        lastKnownPositionRef.current = nextTime;
+        setProgress(nextTime, nextDuration);
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [isPlaying, item.durationSeconds, setProgress]);
+
   // Sync volume/mute to DOM <video>
   useEffect(() => {
     const video = videoRef.current;
