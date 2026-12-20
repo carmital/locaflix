@@ -16,7 +16,7 @@
     "build": "tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --passWithNoTests --exclude \"**/*.integration.test.*\"",
-    "test:integration": "vitest run --passWithNoTests \"src/**/*.integration.test.*\""
+    "test:integration": "vitest run --passWithNoTests .integration.test."
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",

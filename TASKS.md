@@ -74,7 +74,7 @@ flowchart LR
 | **LFX-018** | `[x]` | Phase 3 | `server` | Implement `SubtitleService` & `SubtitleController` (SRT & embedded MKV -> WebVTT) |
 | **LFX-019** | `[x]` | Phase 3 | `server` | Implement `ArtworkService` & `StoryboardService` (posters, backdrops & VTT scrub sprites) |
 | **LFX-020** | `[x]` | Phase 4 | `core-sdk` | Scaffold `packages/core-sdk` with TypeScript DTOs & 5-platform capability profiles |
-| **LFX-021** | `[ ]` | Phase 4 | `core-sdk` | Implement hybrid mDNS + HTTP probe `connectionManager.ts` & typed `LocaflixApiClient` |
+| **LFX-021** | `[x]` | Phase 4 | `core-sdk` | Implement hybrid mDNS + HTTP probe `connectionManager.ts` & typed `LocaflixApiClient` |
 | **LFX-022** | `[ ]` | Phase 4 | `core-sdk` | Implement shared Zustand stores & TanStack Query hooks (Catalog, Heartbeat, TV Pairing) |
 | **LFX-023** | `[ ]` | Phase 4 | `core-sdk` | Implement WebVTT `#xywh` storyboard parser & timecode/badge formatters |
 | **LFX-024** | `[ ]` | Phase 5 | `web` | Scaffold `apps/web` (React 19, Vite, Tailwind dark theme), `LoginView` & `Navbar` |
@@ -351,7 +351,7 @@ flowchart LR
 - **Commit**: `[LFX-020] feat(core-sdk): scaffold shared TypeScript SDK, DTOs, and client capability profiles`
 
 #### `LFX-021` — Implement Hybrid mDNS + HTTP Probe `connectionManager.ts` & Typed `LocaflixApiClient`
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `core-sdk` | **Depends On**: `LFX-020`
 - **Deliverables**:
   - Implement `resolveOptimalConnection` supporting optional `MdnsDiscoveryAdapter` (for iOS/Android/TV), 1200ms `AbortController` LAN `/api/v1/health` probe, automatic WAN HTTPS fallback, and background connectivity listener hooks.
