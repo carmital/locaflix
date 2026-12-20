@@ -96,6 +96,17 @@ public class ArtworkService {
     }
 
     private Optional<Path> findSidecarArtwork(final MediaItem item, final ArtworkType artworkType) {
+        final String storedPath = artworkType == ArtworkType.POSTER ? item.getPosterUrl() : item.getBackdropUrl();
+        if (storedPath != null && !storedPath.isBlank()
+                && !storedPath.startsWith("http://")
+                && !storedPath.startsWith("https://")
+                && !storedPath.startsWith("/api/")) {
+            final Path storedCandidate = Path.of(storedPath).toAbsolutePath().normalize();
+            if (isNonEmptyFile(storedCandidate)) {
+                return Optional.of(storedCandidate);
+            }
+        }
+
         if (item.getFilePath() == null || item.getFilePath().isBlank()) {
             return Optional.empty();
         }

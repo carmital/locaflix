@@ -24,6 +24,8 @@ public interface CatalogMapper {
 
     @Mapping(target = "id", source = "entity.id")
     @Mapping(target = "genres", expression = "java(entity.getGenreList())")
+    @Mapping(target = "posterUrl", expression = "java(resolvePublicArtworkUrl(entity.getId(), entity.getPosterUrl(), \"poster\"))")
+    @Mapping(target = "backdropUrl", expression = "java(resolvePublicArtworkUrl(entity.getId(), entity.getBackdropUrl(), \"backdrop\"))")
     @Mapping(target = "subtitles", source = "entity.subtitleTracks")
     @Mapping(target = "streamingMode", source = "streamingMode")
     @Mapping(target = "streamUrl", source = "streamUrl")
@@ -37,6 +39,19 @@ public interface CatalogMapper {
             final String streamUrl,
             final Double resumePositionSeconds,
             final ClientPlatform lastClientPlatform);
+
+    default String resolvePublicArtworkUrl(
+            final Long mediaId,
+            final String storedUrl,
+            final String artworkType) {
+        if (storedUrl != null && !storedUrl.isBlank()) {
+            final String trimmed = storedUrl.trim();
+            if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("/api/")) {
+                return trimmed;
+            }
+        }
+        return mediaId != null ? "/api/v1/media/" + mediaId + "/artwork/" + artworkType : null;
+    }
 
     @Mapping(target = "episodes", source = "episodes")
     SeasonDetailDto toSeasonDetailDto(final Season entity, final List<MediaItemDto> episodes);

@@ -157,11 +157,18 @@ class TranscodingSupervisorIntegrationTest {
                     item, TranscodeMode.REMUX, TranscodeQuality.ORIGINAL,
                     StreamingDecisionService.SEGMENT_TYPE_FMP4, "copy", 0);
 
+            // When 2: Tier 3 adaptive HLS transcode (480p MPEG-TS)
+            final Path firstTs = springTranscodingService.ensureSegmentReady(
+                    item, TranscodeMode.TRANSCODE, TranscodeQuality.P480,
+                    StreamingDecisionService.SEGMENT_TYPE_MPEGTS, "aac", 0);
+
             // Then
             assertThat(initMp4).exists().isNotEmptyFile();
             assertThat(firstM4s).exists().isNotEmptyFile();
+            assertThat(firstTs).exists().isNotEmptyFile();
             assertThat(Files.size(initMp4)).isGreaterThan(100L);
             assertThat(Files.size(firstM4s)).isGreaterThan(100L);
+            assertThat(Files.size(firstTs)).isGreaterThan(100L);
         } finally {
             springTranscodingService.shutdownAllSessions();
         }

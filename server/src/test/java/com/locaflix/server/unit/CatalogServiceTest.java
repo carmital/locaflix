@@ -113,6 +113,8 @@ class CatalogServiceTest {
         movie.setMediaType(MediaType.MOVIE);
         movie.setTitle("Inception");
         movie.setFilePath("/media/inception.mp4");
+        movie.setPosterUrl("/media/Inception/poster.jpg");
+        movie.setBackdropUrl("https://image.tmdb.org/t/p/original/backdrop.jpg");
         final StreamingDecision directPlay = new StreamingDecision.DirectPlay("video/mp4", 4_194_304L);
 
         when(mediaItemRepository.findDetailedById(5L)).thenReturn(Optional.of(movie));
@@ -126,5 +128,7 @@ class CatalogServiceTest {
         assertThat(dto.id()).isEqualTo(5L);
         assertThat(dto.streamingMode()).isEqualTo(StreamingMode.DIRECT_PLAY);
         assertThat(dto.streamUrl()).isEqualTo("/api/v1/media/5/stream");
+        assertThat(dto.posterUrl()).isEqualTo("/api/v1/media/5/artwork/poster");
+        assertThat(dto.backdropUrl()).isEqualTo("https://image.tmdb.org/t/p/original/backdrop.jpg");
     }
 }
