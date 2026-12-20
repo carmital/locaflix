@@ -1,0 +1,13 @@
+.git
+.gitignore
+.github
+node_modules
+**/node_modules
+**/dist
+server/target
+data
+e2e/test-results
+e2e/playwright-report
+*.log
+.env
+.env.*

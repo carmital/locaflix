@@ -679,7 +679,7 @@ flowchart LR
 ### Phase 10: Production Deployment, Tunnel Templates & Release Hardening
 
 #### `LFX-045` — Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS Configs
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `infra` | **Depends On**: `LFX-019`, `LFX-028`, `LFX-044`
 - **Deliverables**:
   - Create multi-stage `Dockerfile` building `apps/web` and `server/` into a production Java 25 LTS + FFmpeg container image with optional GPU passthrough profiles.

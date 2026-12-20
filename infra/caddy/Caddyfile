@@ -1,0 +1,30 @@
+# Locaflix Production Caddy Reverse Proxy (Automatic Let's Encrypt HTTPS)
+# Set LOCAFLIX_DOMAIN=stream.yourdomain.com in your environment or .env file.
+
+{$LOCAFLIX_DOMAIN:stream.yourdomain.com} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Access-Control-Allow-Private-Network "true"
+	}
+
+	reverse_proxy locaflix:8080 {
+		# Disable response buffering so HTTP 206 byte-range & HLS fMP4 segments stream immediately
+		flush_interval -1
+		transport http {
+			read_timeout 120s
+			write_timeout 120s
+		}
+	}
+}
+
+# Optional LAN HTTPS block (uncomment for local self-signed internal CA):
+# locaflix.local {
+# 	tls internal
+# 	reverse_proxy locaflix:8080 {
+# 		flush_interval -1
+# 	}
+# }

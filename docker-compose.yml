@@ -1,0 +1,85 @@
+services:
+  locaflix:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: locaflix/server:latest
+    container_name: locaflix-server
+    restart: unless-stopped
+    ports:
+      - "${LOCAFLIX_PORT:-8080}:8080"
+    environment:
+      LOCAFLIX_SERVER_NAME: "${LOCAFLIX_SERVER_NAME:-Locaflix Home Cinema}"
+      LOCAFLIX_JWT_SECRET: "${LOCAFLIX_JWT_SECRET:?Set a 32+ character LOCAFLIX_JWT_SECRET in .env}"
+      LOCAFLIX_ADMIN_USERNAME: "${LOCAFLIX_ADMIN_USERNAME:-admin}"
+      LOCAFLIX_ADMIN_PASSWORD: "${LOCAFLIX_ADMIN_PASSWORD:?Set LOCAFLIX_ADMIN_PASSWORD in .env}"
+      LOCAFLIX_ADMIN_DISPLAY_NAME: "${LOCAFLIX_ADMIN_DISPLAY_NAME:-Locaflix Admin}"
+      LOCAFLIX_LOCAL_URL: "${LOCAFLIX_LOCAL_URL:-http://192.168.1.50:8080}"
+      LOCAFLIX_REMOTE_URL: "${LOCAFLIX_REMOTE_URL:-https://stream.yourdomain.com}"
+      TMDB_API_KEY: "${TMDB_API_KEY:-}"
+      LOCAFLIX_SSO_GOOGLE_ENABLED: "${LOCAFLIX_SSO_GOOGLE_ENABLED:-false}"
+      LOCAFLIX_SSO_GOOGLE_CLIENT_ID: "${LOCAFLIX_SSO_GOOGLE_CLIENT_ID:-}"
+      LOCAFLIX_SSO_MICROSOFT_ENABLED: "${LOCAFLIX_SSO_MICROSOFT_ENABLED:-false}"
+      LOCAFLIX_SSO_MICROSOFT_CLIENT_ID: "${LOCAFLIX_SSO_MICROSOFT_CLIENT_ID:-}"
+      LOCAFLIX_SSO_APPLE_ENABLED: "${LOCAFLIX_SSO_APPLE_ENABLED:-false}"
+      LOCAFLIX_SSO_APPLE_CLIENT_ID: "${LOCAFLIX_SSO_APPLE_CLIENT_ID:-}"
+    volumes:
+      - locaflix_data:/data
+      - "${LOCAFLIX_MOVIES_DIR:-./media/movies}:/media/movies:ro"
+      - "${LOCAFLIX_SERIES_DIR:-./media/series}:/media/series:ro"
+    # Optional Intel Quick Sync / Linux VA-API GPU passthrough:
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # Optional NVIDIA NVENC GPU passthrough (requires NVIDIA Container Toolkit):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu, video]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+  # Optional zero-open-port WAN tunnel (run with: docker compose --profile tunnel up -d)
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: locaflix-cloudflared
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./infra/cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+      - ./infra/cloudflared/credentials.json:/etc/cloudflared/credentials.json:ro
+    depends_on:
+      locaflix:
+        condition: service_healthy
+
+  # Optional Caddy automatic HTTPS reverse proxy (run with: docker compose --profile caddy up -d)
+  caddy:
+    image: caddy:2-alpine
+    container_name: locaflix-caddy
+    profiles: ["caddy"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      LOCAFLIX_DOMAIN: "${LOCAFLIX_DOMAIN:-stream.yourdomain.com}"
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      locaflix:
+        condition: service_healthy
+
+volumes:
+  locaflix_data:
+  caddy_data:
+  caddy_config:

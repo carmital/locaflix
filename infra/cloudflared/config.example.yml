@@ -1,0 +1,17 @@
+# Copy this file to infra/cloudflared/config.yml and replace the placeholders
+# with your Cloudflare Tunnel ID and credentials file from `cloudflared tunnel create locaflix`.
+# Zero router port-forwarding required — outbound encrypted QUIC/HTTP2 tunnel only.
+
+tunnel: REPLACE_WITH_YOUR_TUNNEL_UUID
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  - hostname: stream.yourdomain.com
+    service: http://locaflix:8080
+    originRequest:
+      connectTimeout: 15s
+      keepAliveTimeout: 90s
+      keepAliveConnections: 64
+      noHappyEyeballs: true
+      httpHostHeader: stream.yourdomain.com
+  - service: http_status:404
