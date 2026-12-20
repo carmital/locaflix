@@ -35,6 +35,11 @@ test.describe('Playback Progress & Continue Watching Resume', () => {
     expect(directPlayItem).toBeDefined();
 
     if (directPlayItem && directPlayItem.durationSeconds > 0) {
+      // Wait for real video metadata to load before seeking +10s
+      await page.waitForFunction(() => {
+        const video = document.querySelector<HTMLVideoElement>('[data-testid="locaflix-video-element"]');
+        return video !== null && video.readyState >= 1;
+      });
       const progressPromise = page.waitForResponse(
         (res) => res.url().includes('/api/v1/playback/progress') && res.status() === 200,
       );

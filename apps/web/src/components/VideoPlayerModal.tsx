@@ -140,7 +140,11 @@ export function VideoPlayerModal({
   }, [streamSessionQuery.data, setStreamSession]);
 
   const getPositionSeconds = useCallback((): number => {
-    return videoRef.current?.currentTime ?? usePlayerStore.getState().currentTimeSeconds;
+    const video = videoRef.current;
+    if (video && video.readyState >= 1) {
+      return video.currentTime;
+    }
+    return usePlayerStore.getState().currentTimeSeconds;
   }, []);
 
   const getDurationSeconds = useCallback((): number => {
@@ -458,9 +462,13 @@ export function VideoPlayerModal({
           onClick={togglePlayPause}
           onLoadedMetadata={(e) => {
             const video = e.currentTarget;
-            if (!initialSeekDoneRef.current && targetResumeSeconds > 0) {
+            const pendingSeek = Math.max(
+              targetResumeSeconds,
+              usePlayerStore.getState().currentTimeSeconds,
+            );
+            if (!initialSeekDoneRef.current && pendingSeek > 0) {
               initialSeekDoneRef.current = true;
-              video.currentTime = targetResumeSeconds;
+              video.currentTime = Math.min(video.duration || pendingSeek, pendingSeek);
             }
             setProgress(video.currentTime, video.duration || item.durationSeconds);
           }}
