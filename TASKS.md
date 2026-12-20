@@ -594,7 +594,7 @@ flowchart LR
 - **Commit**: `[LFX-038] feat(tv): implement 10-foot D-pad/Siri Remote spatial focus navigation and browse UI`
 
 #### `LFX-039` — Build `TvDetailScreen` & `TvPlayerScreen` (Remote Media Keys & 4K HDR Direct Play/Remux)
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `tv` | **Depends On**: `LFX-038`
 - **Deliverables**:
   - Build `TvDetailScreen.tsx` (D-pad navigable Play/Resume buttons, season/episode rails, audio & subtitle track selector).
