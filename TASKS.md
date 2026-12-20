@@ -68,7 +68,7 @@ flowchart LR
 | **LFX-012** | `[x]` | Phase 2 | `server` | Implement Spring Security 7.x stateless JWT authentication & login rate limiting |
 | **LFX-013** | `[x]` | Phase 2 | `server` | Implement HMAC-signed `StreamTokenService` for native `<video>`, `AVPlayer` & `ExoPlayer` |
 | **LFX-014** | `[x]` | Phase 2 | `server` | Implement dual-origin CORS, Private Network Access (`PNA`) filter & JmDNS broadcaster |
-| **LFX-015** | `[ ]` | Phase 2 | `server` | Implement TV 10-foot QR / 6-digit PIN `DevicePairingService` & endpoints |
+| **LFX-015** | `[x]` | Phase 2 | `server` | Implement TV 10-foot QR / 6-digit PIN `DevicePairingService` & endpoints |
 | **LFX-016** | `[ ]` | Phase 3 | `server` | Build `TranscodingService` supervisor (`-c:v copy` fMP4 Remux, GPU HLS & `-ss` seek) |
 | **LFX-017** | `[ ]` | Phase 3 | `server` | Build `HlsController` serving virtual VOD `.m3u8`, `init.mp4`, and `.ts`/`.m4s` segments |
 | **LFX-018** | `[ ]` | Phase 3 | `server` | Implement `SubtitleService` & `SubtitleController` (SRT & embedded MKV -> WebVTT) |
@@ -269,7 +269,7 @@ flowchart LR
 - **Commit**: `[LFX-014] feat(server): add dual-origin CORS, Private Network Access filter, and JmDNS announcer`
 
 #### `LFX-015` — Implement TV 10-Foot QR / 6-Digit PIN Device Pairing Flow
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-012`
 - **Deliverables**:
   - Implement `DevicePairingService` & `DevicePairingController`:

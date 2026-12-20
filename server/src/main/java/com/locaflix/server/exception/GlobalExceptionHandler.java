@@ -36,6 +36,14 @@ public class GlobalExceptionHandler {
         return buildProblemDetail(HttpStatus.UNAUTHORIZED, "Unauthorized", ex.getMessage(), "unauthorized", request);
     }
 
+    @ExceptionHandler(DevicePairingExpiredException.class)
+    public ProblemDetail handlePairingExpired(
+            final DevicePairingExpiredException ex,
+            final HttpServletRequest request) {
+        log.debug("Device pairing code expired at path={}: {}", request.getRequestURI(), ex.getMessage());
+        return buildProblemDetail(HttpStatus.GONE, "Pairing Code Expired", ex.getMessage(), "pairing-expired", request);
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleResourceNotFound(
             final ResourceNotFoundException ex,
