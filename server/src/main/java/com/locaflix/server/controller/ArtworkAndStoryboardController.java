@@ -31,10 +31,16 @@ public class ArtworkAndStoryboardController {
             @PathVariable("type") final String type) {
         final ArtworkType artworkType = ArtworkType.fromPathSegment(type);
         final BinaryMediaResource artwork = artworkService.loadArtwork(mediaId, artworkType);
+        final boolean isFallbackSvg = ArtworkService.MEDIA_TYPE_SVG.equals(artwork.contentType());
+        final CacheControl cacheControl = isFallbackSvg
+                ? CacheControl.noStore()
+                : CacheControl.noCache().mustRevalidate();
+        final String eTag = "\"" + artwork.contentType().getSubtype() + "-" + artwork.contentLength() + "\"";
         return ResponseEntity.ok()
                 .contentType(artwork.contentType())
                 .contentLength(artwork.contentLength())
-                .cacheControl(CacheControl.maxAge(Duration.ofHours(24)))
+                .cacheControl(cacheControl)
+                .eTag(eTag)
                 .body(artwork.resource());
     }
 

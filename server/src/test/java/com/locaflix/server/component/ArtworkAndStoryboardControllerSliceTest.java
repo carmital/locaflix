@@ -68,7 +68,17 @@ class ArtworkAndStoryboardControllerSliceTest {
         mockMvc.perform(get("/api/v1/media/5/artwork/poster"))
                 .andExpect(status().isOk())
                 .andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("image/svg+xml")))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
                 .andExpect(content().bytes(svgBytes));
+
+        when(artworkService.loadArtwork(5L, ArtworkType.BACKDROP))
+                .thenReturn(new BinaryMediaResource(new ByteArrayResource(jpegBytes), MediaType.IMAGE_JPEG, jpegBytes.length));
+        mockMvc.perform(get("/api/v1/media/5/artwork/backdrop"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("image/jpeg")))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("must-revalidate")))
+                .andExpect(header().exists(HttpHeaders.ETAG))
+                .andExpect(content().bytes(jpegBytes));
 
         mockMvc.perform(get("/api/v1/media/5/storyboard.vtt").param("streamToken", "tok"))
                 .andExpect(status().isOk())

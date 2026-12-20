@@ -47,6 +47,7 @@ export function AuthenticatedImage({
       try {
         const res = await fetch(fullUrl, {
           headers: { Authorization: `Bearer ${accessToken}` },
+          cache: 'no-cache',
           signal: controller.signal,
         });
         if (!res.ok) {
