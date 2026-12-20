@@ -75,7 +75,7 @@ flowchart LR
 | **LFX-019** | `[x]` | Phase 3 | `server` | Implement `ArtworkService` & `StoryboardService` (posters, backdrops & VTT scrub sprites) |
 | **LFX-020** | `[x]` | Phase 4 | `core-sdk` | Scaffold `packages/core-sdk` with TypeScript DTOs & 5-platform capability profiles |
 | **LFX-021** | `[x]` | Phase 4 | `core-sdk` | Implement hybrid mDNS + HTTP probe `connectionManager.ts` & typed `LocaflixApiClient` |
-| **LFX-022** | `[ ]` | Phase 4 | `core-sdk` | Implement shared Zustand stores & TanStack Query hooks (Catalog, Heartbeat, TV Pairing) |
+| **LFX-022** | `[x]` | Phase 4 | `core-sdk` | Implement shared Zustand stores & TanStack Query hooks (Catalog, Heartbeat, TV Pairing) |
 | **LFX-023** | `[ ]` | Phase 4 | `core-sdk` | Implement WebVTT `#xywh` storyboard parser & timecode/badge formatters |
 | **LFX-024** | `[ ]` | Phase 5 | `web` | Scaffold `apps/web` (React 19, Vite, Tailwind dark theme), `LoginView` & `Navbar` |
 | **LFX-025** | `[ ]` | Phase 5 | `web` | Build `HeroBanner`, horizontal `MediaCarousel` rows & hover-zoom `MediaCard` |
@@ -362,7 +362,7 @@ flowchart LR
 - **Commit**: `[LFX-021] feat(core-sdk): implement LAN/WAN mDNS connection manager and typed API client`
 
 #### `LFX-022` — Implement Shared Zustand Stores & TanStack Query Hooks in `core-sdk`
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `core-sdk` | **Depends On**: `LFX-021`
 - **Deliverables**:
   - Create platform-agnostic `StorageAdapter` + Zustand stores: `useAuthStore`, `useConnectionStore`, `usePlayerStore`.
