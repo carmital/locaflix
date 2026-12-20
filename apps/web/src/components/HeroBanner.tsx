@@ -4,19 +4,39 @@ import {
   formatRuntime,
   formatStreamingModeBadge,
   formatTimecode,
+  type LocaflixApiClient,
   type MediaItem,
 } from '@locaflix/core-sdk';
-import { Info, Play, Sparkles } from 'lucide-react';
+import { Info, Play, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { useHoverVideoPreview } from '../hooks/useHoverVideoPreview.js';
 import { cn } from '../lib/cn.js';
 import { AuthenticatedImage } from './AuthenticatedImage.js';
 
 export interface HeroBannerProps {
   item: MediaItem;
+  apiClient?: LocaflixApiClient;
   onPlay: (item: MediaItem) => void;
   onMoreInfo: (item: MediaItem) => void;
 }
 
-export function HeroBanner({ item, onPlay, onMoreInfo }: HeroBannerProps): ReactElement {
+export function HeroBanner({
+  item,
+  apiClient,
+  onPlay,
+  onMoreInfo,
+}: HeroBannerProps): ReactElement {
+  const {
+    videoRef,
+    isPreviewPlaying,
+    isMuted,
+    handleMouseEnter,
+    handleMouseLeave,
+    toggleMute,
+    stopPreview,
+    handleTimeUpdate,
+    handleEnded,
+  } = useHoverVideoPreview(item, apiClient);
+
   const hasResume = item.resumePositionSeconds !== null && item.resumePositionSeconds > 10;
   const playLabel = hasResume
     ? `Resume from ${formatTimecode(item.resumePositionSeconds ?? 0)}`
@@ -24,7 +44,10 @@ export function HeroBanner({ item, onPlay, onMoreInfo }: HeroBannerProps): React
 
   return (
     <section
+      data-testid="hero-banner"
       aria-label={`Featured: ${item.title}`}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#161624] via-[#0e0e18] to-[#1a0b12] shadow-2xl"
     >
       <div className="absolute inset-0">
@@ -33,15 +56,50 @@ export function HeroBanner({ item, onPlay, onMoreInfo }: HeroBannerProps): React
           alt={`${item.title} backdrop`}
           className="h-full w-full object-cover opacity-45"
         />
+
+        {isPreviewPlaying && (
+          <video
+            ref={videoRef}
+            data-testid="hero-preview-video"
+            autoPlay
+            muted={isMuted}
+            playsInline
+            crossOrigin="anonymous"
+            onTimeUpdate={handleTimeUpdate}
+            onEnded={handleEnded}
+            className="absolute inset-0 h-full w-full object-cover opacity-80"
+          />
+        )}
+
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-[#0a0a0f] via-[#0a0a0f]/75 to-transparent"
         />
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f] via-transparent to-black/20"
         />
       </div>
+
+      {isPreviewPlaying && (
+        <button
+          type="button"
+          data-testid="hero-preview-mute"
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleMute();
+          }}
+          aria-label={isMuted ? `Unmute ${item.title} preview` : `Mute ${item.title} preview`}
+          title={isMuted ? 'Enable preview sound' : 'Mute preview sound'}
+          className="absolute bottom-5 right-5 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/70 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/90"
+        >
+          {isMuted ? (
+            <VolumeX className="h-5 w-5 text-slate-200" aria-hidden="true" />
+          ) : (
+            <Volume2 className="h-5 w-5 text-red-400" aria-hidden="true" />
+          )}
+        </button>
+      )}
 
       <div className="relative z-10 flex min-h-[340px] max-w-2xl flex-col justify-end p-6 sm:min-h-[420px] sm:p-10">
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -99,7 +157,10 @@ export function HeroBanner({ item, onPlay, onMoreInfo }: HeroBannerProps): React
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => onPlay(item)}
+            onClick={() => {
+              stopPreview('idle');
+              onPlay(item);
+            }}
             className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-red-900/40 transition hover:bg-red-500"
           >
             <Play className="h-4 w-4 fill-current" aria-hidden="true" />
@@ -108,7 +169,10 @@ export function HeroBanner({ item, onPlay, onMoreInfo }: HeroBannerProps): React
 
           <button
             type="button"
-            onClick={() => onMoreInfo(item)}
+            onClick={() => {
+              stopPreview('idle');
+              onMoreInfo(item);
+            }}
             className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
           >
             <Info className="h-4 w-4" aria-hidden="true" />

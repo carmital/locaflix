@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { LocaflixApiClient, type MediaItem } from '@locaflix/core-sdk';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { HeroBanner } from '../components/HeroBanner.js';
 import { MediaCard } from '../components/MediaCard.js';
 import {
   HOVER_PREVIEW_DELAY_MS,
@@ -124,6 +125,65 @@ describe('MediaCard hover video preview', () => {
       expect(replayedVideo).toBeInTheDocument();
       expect(replayedVideo.muted).toBe(true);
       expect(tokenSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('should also play muted hover video preview with bottom-right sound toggle on the Featured HeroBanner', async () => {
+    // Arrange
+    vi.useFakeTimers();
+    try {
+      const apiClient = new LocaflixApiClient({
+        platform: 'WEB',
+        getBaseUrl: () => 'http://localhost:8080',
+        getNetworkMode: () => 'LAN',
+        getAccessToken: () => 'jwt',
+        getRefreshToken: () => null,
+      });
+      vi.spyOn(apiClient, 'issueStreamToken').mockResolvedValue({
+        streamToken: 'hero-preview-tok-5',
+        expiresAt: '2026-12-20T06:00:00Z',
+      });
+
+      render(
+        <HeroBanner
+          item={SINTEL_MOVIE}
+          apiClient={apiClient}
+          onPlay={vi.fn()}
+          onMoreInfo={vi.fn()}
+        />,
+      );
+
+      const banner = screen.getByTestId('hero-banner');
+
+      // Act 1: hover over HeroBanner
+      fireEvent.mouseEnter(banner);
+      await act(async () => {
+        vi.advanceTimersByTime(HOVER_PREVIEW_DELAY_MS);
+        await Promise.resolve();
+      });
+
+      const heroVideo = screen.getByTestId('hero-preview-video') as HTMLVideoElement;
+      expect(heroVideo.src).toContain('/api/v1/media/5/stream?streamToken=hero-preview-tok-5');
+      expect(heroVideo.muted).toBe(true);
+
+      // Act 2: unmute via bottom-right button
+      const muteBtn = screen.getByTestId('hero-preview-mute');
+      fireEvent.click(muteBtn);
+      expect(heroVideo.muted).toBe(false);
+
+      // Act 3: end returns to backdrop, mouseLeave + mouseEnter replays
+      fireEvent.ended(heroVideo);
+      expect(screen.queryByTestId('hero-preview-video')).not.toBeInTheDocument();
+
+      fireEvent.mouseLeave(banner);
+      fireEvent.mouseEnter(banner);
+      await act(async () => {
+        vi.advanceTimersByTime(HOVER_PREVIEW_DELAY_MS);
+        await Promise.resolve();
+      });
+      expect(screen.getByTestId('hero-preview-video')).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }

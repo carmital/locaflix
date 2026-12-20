@@ -148,6 +148,7 @@ function LocaflixShell({ apiClient }: { apiClient: LocaflixApiClient }): ReactEl
               {category === 'all' && catalogQuery.data.featuredHero && !isSearching && (
                 <HeroBanner
                   item={catalogQuery.data.featuredHero}
+                  apiClient={apiClient}
                   onPlay={(item) => setPlayingSession({ item, startFromBeginning: false })}
                   onMoreInfo={setSelectedMedia}
                 />

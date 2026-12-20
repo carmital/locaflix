@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import Hls from 'hls.js';
+import type { ReactElement } from 'react';
 import {
   calculateProgressPercent,
   formatRuntime,
@@ -9,13 +8,9 @@ import {
   type MediaItem,
 } from '@locaflix/core-sdk';
 import { Play, Volume2, VolumeX } from 'lucide-react';
+import { useHoverVideoPreview } from '../hooks/useHoverVideoPreview.js';
 import { cn } from '../lib/cn.js';
-import {
-  HOVER_PREVIEW_DELAY_MS,
-  calculatePreviewDurationSeconds,
-} from '../lib/previewUtils.js';
 import { AuthenticatedImage } from './AuthenticatedImage.js';
-import { resolvePlaybackUrl } from './VideoPlayerModal.js';
 
 export interface MediaCardProps {
   item: MediaItem;
@@ -25,8 +20,6 @@ export interface MediaCardProps {
   onPlay: (item: MediaItem) => void;
 }
 
-type PreviewPhase = 'idle' | 'loading' | 'playing' | 'ended';
-
 export function MediaCard({
   item,
   apiClient,
@@ -34,172 +27,23 @@ export function MediaCard({
   onSelect,
   onPlay,
 }: MediaCardProps): ReactElement {
-  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
-  const previewHlsRef = useRef<Hls | null>(null);
-  const isHoveredRef = useRef(false);
-  const cachedTokenRef = useRef<string | null>(null);
-
-  const [previewPhase, setPreviewPhase] = useState<PreviewPhase>('idle');
-  const [previewToken, setPreviewToken] = useState<string | null>(null);
-  const [previewMuted, setPreviewMuted] = useState(true);
-
-  const previewLimitSeconds = calculatePreviewDurationSeconds(item.durationSeconds);
-
-  const clearHoverTimer = useCallback((): void => {
-    if (hoverTimerRef.current !== null) {
-      clearTimeout(hoverTimerRef.current);
-      hoverTimerRef.current = null;
-    }
-  }, []);
-
-  const stopPreview = useCallback(
-    (nextPhase: 'idle' | 'ended'): void => {
-      clearHoverTimer();
-      if (previewHlsRef.current) {
-        previewHlsRef.current.destroy();
-        previewHlsRef.current = null;
-      }
-      const video = previewVideoRef.current;
-      if (video) {
-        video.pause();
-        video.removeAttribute('src');
-        video.load();
-      }
-      setPreviewMuted(true);
-      setPreviewPhase(nextPhase);
-    },
-    [clearHoverTimer],
-  );
-
-  // Clean up timers and streams on unmount or item change
-  useEffect(() => {
-    cachedTokenRef.current = null;
-    setPreviewToken(null);
-    setPreviewPhase('idle');
-    setPreviewMuted(true);
-    return () => {
-      isHoveredRef.current = false;
-      clearHoverTimer();
-      if (previewHlsRef.current) {
-        previewHlsRef.current.destroy();
-        previewHlsRef.current = null;
-      }
-    };
-  }, [clearHoverTimer, item.id]);
-
-  // Attach Direct Play or HLS preview stream whenever preview enters 'playing'
-  useEffect(() => {
-    if (previewPhase !== 'playing' || !apiClient || !previewToken) {
-      return;
-    }
-    const video = previewVideoRef.current;
-    if (!video) {
-      return;
-    }
-
-    const resolved = resolvePlaybackUrl(apiClient, item, 'original', previewToken);
-    video.muted = true;
-    video.currentTime = 0;
-
-    if (resolved.engine === 'direct') {
-      video.src = resolved.url;
-      video.load();
-      void video.play().catch(() => {
-        // Ignore headless/jsdom play rejection
-      });
-    } else if (Hls.isSupported()) {
-      const hls = new Hls({
-        enableWorker: true,
-        lowLatencyMode: false,
-        maxBufferLength: 10,
-      });
-      previewHlsRef.current = hls;
-      hls.loadSource(resolved.url);
-      hls.attachMedia(video);
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        void video.play().catch(() => {
-          // Ignore headless/jsdom play rejection
-        });
-      });
-      hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) {
-          stopPreview('ended');
-        }
-      });
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = resolved.url;
-      video.load();
-      void video.play().catch(() => {
-        // Ignore playback block
-      });
-    }
-
-    return () => {
-      if (previewHlsRef.current) {
-        previewHlsRef.current.destroy();
-        previewHlsRef.current = null;
-      }
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    };
-  }, [apiClient, item, previewPhase, previewToken, stopPreview]);
-
-  // Sync mute state to inline preview <video>
-  useEffect(() => {
-    if (previewVideoRef.current) {
-      previewVideoRef.current.muted = previewMuted;
-    }
-  }, [previewMuted]);
-
-  function handleMouseEnter(): void {
-    if (!apiClient) {
-      return;
-    }
-    isHoveredRef.current = true;
-    clearHoverTimer();
-    setPreviewMuted(true);
-
-    hoverTimerRef.current = setTimeout(() => {
-      if (!isHoveredRef.current) {
-        return;
-      }
-      if (cachedTokenRef.current) {
-        setPreviewToken(cachedTokenRef.current);
-        setPreviewPhase('playing');
-        return;
-      }
-      setPreviewPhase('loading');
-      void apiClient
-        .issueStreamToken(item.id)
-        .then((session) => {
-          cachedTokenRef.current = session.streamToken;
-          if (!isHoveredRef.current) {
-            return;
-          }
-          setPreviewToken(session.streamToken);
-          setPreviewPhase('playing');
-        })
-        .catch(() => {
-          if (isHoveredRef.current) {
-            setPreviewPhase('idle');
-          }
-        });
-    }, HOVER_PREVIEW_DELAY_MS);
-  }
-
-  function handleMouseLeave(): void {
-    isHoveredRef.current = false;
-    stopPreview('idle');
-  }
+  const {
+    videoRef,
+    isPreviewPlaying,
+    isMuted,
+    handleMouseEnter,
+    handleMouseLeave,
+    toggleMute,
+    stopPreview,
+    handleTimeUpdate,
+    handleEnded,
+  } = useHoverVideoPreview(item, apiClient);
 
   const progressPercent =
     item.resumePositionSeconds !== null
       ? calculateProgressPercent(item.resumePositionSeconds, item.durationSeconds)
       : 0;
   const shouldRenderProgress = showProgress && progressPercent > 0;
-  const isPreviewPlaying = previewPhase === 'playing';
 
   return (
     <article
@@ -217,18 +61,14 @@ export function MediaCard({
 
         {isPreviewPlaying && (
           <video
-            ref={previewVideoRef}
+            ref={videoRef}
             data-testid={`media-preview-video-${item.id}`}
             autoPlay
-            muted={previewMuted}
+            muted={isMuted}
             playsInline
             crossOrigin="anonymous"
-            onTimeUpdate={(e) => {
-              if (e.currentTarget.currentTime >= previewLimitSeconds) {
-                stopPreview('ended');
-              }
-            }}
-            onEnded={() => stopPreview('ended')}
+            onTimeUpdate={handleTimeUpdate}
+            onEnded={handleEnded}
             className="absolute inset-0 z-10 h-full w-full object-cover"
           />
         )}
@@ -253,7 +93,6 @@ export function MediaCard({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            isHoveredRef.current = false;
             stopPreview('idle');
             onPlay(item);
           }}
@@ -274,16 +113,16 @@ export function MediaCard({
             data-testid={`media-preview-mute-${item.id}`}
             onClick={(e) => {
               e.stopPropagation();
-              setPreviewMuted((prev) => !prev);
+              toggleMute();
             }}
-            aria-label={previewMuted ? `Unmute ${item.title} preview` : `Mute ${item.title} preview`}
-            title={previewMuted ? 'Enable preview sound' : 'Mute preview sound'}
+            aria-label={isMuted ? `Unmute ${item.title} preview` : `Mute ${item.title} preview`}
+            title={isMuted ? 'Enable preview sound' : 'Mute preview sound'}
             className={cn(
               'absolute right-2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/90',
               shouldRenderProgress ? 'bottom-3' : 'bottom-2',
             )}
           >
-            {previewMuted ? (
+            {isMuted ? (
               <VolumeX className="h-4 w-4 text-slate-200" aria-hidden="true" />
             ) : (
               <Volume2 className="h-4 w-4 text-red-400" aria-hidden="true" />
@@ -308,7 +147,6 @@ export function MediaCard({
       <button
         type="button"
         onClick={() => {
-          isHoveredRef.current = false;
           stopPreview('idle');
           onSelect(item);
         }}
