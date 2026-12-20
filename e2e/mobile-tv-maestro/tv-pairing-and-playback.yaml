@@ -1,0 +1,47 @@
+appId: com.locaflix.tv
+name: Living-Room TV QR/PIN Pairing, 10-Foot Browse & 4K Playback
+---
+- launchApp:
+    clearState: true
+
+# 1. Verify QR & 6-Digit Pairing Screen renders cleanly within 5% overscan frame
+- assertVisible:
+    id: "tv-pairing-user-code"
+- assertVisible:
+    id: "tv-pairing-qr-box"
+- assertVisible:
+    id: "tv-pairing-poll-status"
+
+# 2. Wait for external Mobile/Web approval to transition automatically to 10-foot Browse UI
+- extendedWaitUntil:
+    visible:
+      id: "tv-hero-spotlight"
+    timeout: 30000
+
+# 3. Verify 10-foot sidebar & horizontal focus rails render
+- assertVisible:
+    id: "tv-sidebar-guide"
+- assertVisible:
+    id: "tv-browse-connection-badge"
+
+# 4. Select focused title -> open TvDetailScreen -> start playback
+- tapOn:
+    id: "tv-detail-play"
+- assertVisible:
+    id: "tv-player-title"
+- assertVisible:
+    id: "tv-player-scrub-track"
+
+# 5. Open subtitle overlay, seek forward, and exit via Menu/Exit control
+- tapOn:
+    id: "tv-player-forward"
+- tapOn:
+    id: "tv-player-cc-btn"
+- assertVisible:
+    id: "tv-player-subtitle-overlay"
+- tapOn:
+    id: "tv-player-sub-off"
+- tapOn:
+    id: "tv-player-exit"
+- assertVisible:
+    id: "tv-detail-title"

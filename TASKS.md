@@ -604,7 +604,7 @@ flowchart LR
 - **Commit**: `[LFX-039] feat(tv): build TvDetailScreen and TvPlayerScreen with hardware remote controls`
 
 #### `LFX-040` — Cross-Platform Continuity Integration & TV Maestro E2E Verification
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `e2e`, `core-sdk`, `server` | **Depends On**: `LFX-029`, `LFX-036`, `LFX-039`
 - **Deliverables**:
   - Build automated multi-client continuity integration suite (`CrossPlatformContinuityIntegrationTest`) verifying:
