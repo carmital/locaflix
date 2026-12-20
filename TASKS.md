@@ -31,10 +31,10 @@ flowchart LR
     P3["Phase 3: FFmpeg Remux, GPU HLS,\nSubtitles & VTT (LFX-016 to LFX-019)"]
     P4["Phase 4: Shared TypeScript SDK\npackages/core-sdk (LFX-020 to LFX-023)"]
     P5["Phase 5: React 19 Web Client\n& Playwright E2E (LFX-024 to LFX-029)"]
-    P6["Phase 6: iOS & Android Client\napps/mobile (LFX-030 to LFX-033)"]
-    P7["Phase 7: Android TV & Apple TV\napps/tv (LFX-034 to LFX-037)"]
-    P8["Phase 8: Docker, Tunnels &\nRelease Hardening (LFX-038 to LFX-040)"]
-    P9["Phase 9: Settings, About &\nAdmin Config Portal (LFX-041 to LFX-043)"]
+    P6["Phase 6: Settings, About &\nAdmin Config Portal (LFX-030 to LFX-032)"]
+    P7["Phase 7: iOS & Android Client\napps/mobile (LFX-033 to LFX-036)"]
+    P8["Phase 8: Android TV & Apple TV\napps/tv (LFX-037 to LFX-040)"]
+    P9["Phase 9: Docker, Tunnels &\nRelease Hardening (LFX-041 to LFX-043)"]
 
     P0 --> P1
     P1 --> P2
@@ -42,12 +42,12 @@ flowchart LR
     P2 --> P4
     P3 --> P4
     P4 --> P5
-    P4 --> P6
+    P5 --> P6
     P4 --> P7
-    P5 --> P8
-    P6 --> P8
-    P7 --> P8
-    P5 --> P9
+    P4 --> P8
+    P6 --> P9
+    P7 --> P9
+    P8 --> P9
 ```
 
 ---
@@ -85,20 +85,20 @@ flowchart LR
 | **LFX-027** | `[x]` | Phase 5 | `web` | Build `VideoPlayerModal` (`<video>` Direct Play + `Hls.js`, keyboard shortcuts, quality) |
 | **LFX-028** | `[x]` | Phase 5 | `web` | Build `StoryboardScrubber` hover preview thumbnails & dynamic WebVTT subtitle switcher |
 | **LFX-029** | `[x]` | Phase 5 | `e2e` | Build Playwright full-stack E2E suite for Web + Server (`e2e/web`) |
-| **LFX-030** | `[ ]` | Phase 6 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
-| **LFX-031** | `[ ]` | Phase 6 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
-| **LFX-032** | `[ ]` | Phase 6 | `mobile` | Build `MobilePlayerScreen` (`AVPlayer`/`ExoPlayer`, gestures, PiP, AirPlay & heartbeats) |
-| **LFX-033** | `[ ]` | Phase 6 | `mobile` | Build `QrPairScannerScreen` for instant TV login & Mobile Maestro E2E flows |
-| **LFX-034** | `[ ]` | Phase 7 | `tv` | Scaffold `apps/tv` (`react-native-tvos` Android TV & Apple TV) & `TvPairingScreen` |
-| **LFX-035** | `[ ]` | Phase 7 | `tv` | Build 10-foot spatial focus navigation (`TvSidebar`, `TvFocusRail`, `TvFocusableCard`) |
-| **LFX-036** | `[ ]` | Phase 7 | `tv` | Build `TvDetailScreen` & `TvPlayerScreen` (Siri/D-pad remote keys, 4K HDR Direct Play/Remux) |
-| **LFX-037** | `[ ]` | Phase 7 | `e2e` | Implement cross-platform continuity integration & TV Maestro E2E verification |
-| **LFX-038** | `[ ]` | Phase 8 | `infra` | Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS deployment configs |
-| **LFX-039** | `[ ]` | Phase 8 | `server` | Build Virtual Thread load benchmark & idle transcode session leak/reaper tests |
-| **LFX-040** | `[ ]` | Phase 8 | `repo` | Export OpenAPI 3.1 contract, write comprehensive `README.md` & run final 4-tier audit |
-| **LFX-041** | `[ ]` | Phase 9 | `web`, `core-sdk` | Build Client Settings Center (endpoints, quality, subtitles) & About Page (versions, credits, copyright) |
-| **LFX-042** | `[ ]` | Phase 9 | `server` | Implement Admin-only (`ROLE_ADMIN`) Server Configuration API, persisted settings & system telemetry |
-| **LFX-043** | `[ ]` | Phase 9 | `web`, `e2e` | Build Admin-only Server Configuration Portal UI & RBAC Playwright E2E suite |
+| **LFX-030** | `[ ]` | Phase 6 | `web`, `core-sdk` | Build Client Settings Center (endpoints, quality, subtitles) & About Page (versions, credits, copyright) |
+| **LFX-031** | `[ ]` | Phase 6 | `server` | Implement Admin-only (`ROLE_ADMIN`) Server Configuration API, persisted settings & system telemetry |
+| **LFX-032** | `[ ]` | Phase 6 | `web`, `e2e` | Build Admin-only Server Configuration Portal UI & RBAC Playwright E2E suite |
+| **LFX-033** | `[ ]` | Phase 7 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
+| **LFX-034** | `[ ]` | Phase 7 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
+| **LFX-035** | `[ ]` | Phase 7 | `mobile` | Build `MobilePlayerScreen` (`AVPlayer`/`ExoPlayer`, gestures, PiP, AirPlay & heartbeats) |
+| **LFX-036** | `[ ]` | Phase 7 | `mobile` | Build `QrPairScannerScreen` for instant TV login & Mobile Maestro E2E flows |
+| **LFX-037** | `[ ]` | Phase 8 | `tv` | Scaffold `apps/tv` (`react-native-tvos` Android TV & Apple TV) & `TvPairingScreen` |
+| **LFX-038** | `[ ]` | Phase 8 | `tv` | Build 10-foot spatial focus navigation (`TvSidebar`, `TvFocusRail`, `TvFocusableCard`) |
+| **LFX-039** | `[ ]` | Phase 8 | `tv` | Build `TvDetailScreen` & `TvPlayerScreen` (Siri/D-pad remote keys, 4K HDR Direct Play/Remux) |
+| **LFX-040** | `[ ]` | Phase 8 | `e2e` | Implement cross-platform continuity integration & TV Maestro E2E verification |
+| **LFX-041** | `[ ]` | Phase 9 | `infra` | Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS deployment configs |
+| **LFX-042** | `[ ]` | Phase 9 | `server` | Build Virtual Thread load benchmark & idle transcode session leak/reaper tests |
+| **LFX-043** | `[ ]` | Phase 9 | `repo` | Export OpenAPI 3.1 contract, write comprehensive `README.md` & run final 4-tier audit |
 
 ---
 
@@ -459,141 +459,9 @@ flowchart LR
 
 ---
 
-### Phase 6: Mobile Client — iOS & Android (`apps/mobile`)
+### Phase 6: Settings Center, About Page & Admin-Only Server Configuration Portal
 
-#### `LFX-030` — Scaffold `apps/mobile` (React Native iOS & Android), mDNS Bridge & Login
-- **Status**: `[ ]`
-- **Scope**: `mobile` | **Depends On**: `LFX-022`
-- **Deliverables**:
-  - Scaffold `apps/mobile` (React Native TypeScript) consuming `@locaflix/core-sdk`, mapping `Platform.OS === 'ios' ? 'IOS' : 'ANDROID'`.
-  - Implement `ZeroconfDiscoveryBridge.ts` discovering `_locaflix._tcp.local.` (Bonjour on iOS, NSD on Android) and feeding `resolveOptimalConnection`.
-  - Build `MobileLoginScreen.tsx` with auto-discovered local server pill and manual fallback input.
-- **Required Tests**:
-  - **Unit**: `ZeroconfDiscoveryBridge.test.ts`
-  - **Component**: `MobileLoginScreen.test.tsx` (Vitest + React Native Testing Library)
-- **Commit**: `[LFX-030] feat(mobile): scaffold React Native iOS/Android app, mDNS discovery, and login`
-
-#### `LFX-031` — Build Touch-Optimized `MobileHomeScreen` & `MobileDetailScreen`
-- **Status**: `[ ]`
-- **Scope**: `mobile` | **Depends On**: `LFX-030`
-- **Deliverables**:
-  - Build `MobileHomeScreen.tsx` (featured hero card, pull-to-refresh, horizontal `FlatList` rails for "Continue Watching", Movies, and Series, LAN/WAN badge).
-  - Build `MobileDetailScreen.tsx` (Direct Play / fMP4 Remux badge, technical specs, season/episode picker, instant Play/Resume button).
-- **Required Tests**:
-  - **Component**: `MobileHomeScreen.test.tsx`, `MobileDetailScreen.test.tsx` (RNTL)
-- **Commit**: `[LFX-031] feat(mobile): build touch-optimized MobileHomeScreen and MobileDetailScreen`
-
-#### `LFX-032` — Build `MobilePlayerScreen` (`AVPlayer` / `ExoPlayer`, Gestures & PiP)
-- **Status**: `[ ]`
-- **Scope**: `mobile` | **Depends On**: `LFX-031`
-- **Deliverables**:
-  - Build `MobilePlayerScreen.tsx` wrapping `react-native-video` configured for `AVPlayer` on iOS (Direct Play MP4 & fMP4 HLS Remux, Picture-in-Picture, AirPlay) and `Media3/ExoPlayer` on Android (Direct Play MKV/MP4 byte-range streaming).
-  - Implement `TouchPlayerOverlay.tsx` (double-tap left/right ±10s seek, scrub slider, WebVTT subtitle bottom sheet, 10s playback heartbeat).
-- **Required Tests**:
-  - **Component**: `MobilePlayerScreen.test.tsx` (RNTL testing controls, double-tap seek, PiP toggle, and heartbeat flush)
-  - **Integration**: `mobilePlaybackSync.integration.test.tsx` (MSW)
-- **Commit**: `[LFX-032] feat(mobile): build MobilePlayerScreen with AVPlayer/ExoPlayer, gestures, and PiP`
-
-#### `LFX-033` — Build `QrPairScannerScreen` for Instant TV Pairing & Mobile Maestro E2E Flows
-- **Status**: `[ ]`
-- **Scope**: `mobile`, `e2e` | **Depends On**: `LFX-032`
-- **Deliverables**:
-  - Build `QrPairScannerScreen.tsx` parsing `locaflix://pair?code=XXXXXX` QR codes (plus manual 6-digit PIN entry) and calling `device-activate` to log in an Apple TV or Android TV in one tap.
-  - Author Maestro E2E flows in `e2e/mobile-tv-maestro/mobile-browse-and-resume.yaml` and `mobile-qr-pair-tv.yaml`.
-- **Required Tests**:
-  - **Unit**: `qrPayloadParser.test.ts`
-  - **Component**: `QrPairScannerScreen.test.tsx` (RNTL)
-  - **E2E**: Maestro flow validation
-- **Commit**: `[LFX-033] feat(mobile): add QR TV pairing scanner and Mobile Maestro E2E test flows`
-
----
-
-### Phase 7: Living-Room TV Client — Android TV & Apple TV (`apps/tv`)
-
-#### `LFX-034` — Scaffold `apps/tv` (`react-native-tvos` Android TV & Apple TV) & `TvPairingScreen`
-- **Status**: `[ ]`
-- **Scope**: `tv` | **Depends On**: `LFX-022`
-- **Deliverables**:
-  - Scaffold `apps/tv` using `react-native-tvos` targeting both **Android TV** (`ANDROID_TV`) and **Apple TV / tvOS** (`APPLE_TV`) with `5%` overscan-safe margins and large 10-foot typography.
-  - Build `TvPairingScreen.tsx` auto-discovering the LAN server via mDNS, calling `/api/v1/auth/device-code`, rendering a crisp QR code + 6-digit PIN (`842-910`), and polling `/api/v1/auth/device-poll` every 3s until approved.
-- **Required Tests**:
-  - **Component & Integration**: `TvPairingScreen.test.tsx` (RNTL + MSW verifying QR/PIN display, polling loop, expiration refresh, and transition to browse screen upon approval)
-- **Commit**: `[LFX-034] feat(tv): scaffold react-native-tvos app and build QR/PIN TvPairingScreen`
-
-#### `LFX-035` — Build 10-Foot Spatial Focus Navigation (`TvSidebar`, `TvFocusRail`, `TvFocusableCard`)
-- **Status**: `[ ]`
-- **Scope**: `tv` | **Depends On**: `LFX-034`
-- **Deliverables**:
-  - Implement spatial D-pad / Siri Remote focus engine (`focusNavigation.ts`) using `TVFocusGuideView` and `hasTVPreferredFocus`.
-  - Build `TvSidebar.tsx` (Search, Home, Movies, Series, Settings), `TvHeroSpotlight.tsx` (auto-updating backdrop as user moves D-pad focus across cards), `TvFocusRail.tsx`, and `TvFocusableCard.tsx` (`1.08x` focus zoom + cinema glow border + progress bar).
-- **Required Tests**:
-  - **Unit**: `focusNavigation.test.ts` (directional clamping & rail memory)
-  - **Component**: `TvFocusableCard.test.tsx`, `TvBrowseScreen.test.tsx` (RNTL simulating focus/blur events)
-- **Commit**: `[LFX-035] feat(tv): implement 10-foot D-pad/Siri Remote spatial focus navigation and browse UI`
-
-#### `LFX-036` — Build `TvDetailScreen` & `TvPlayerScreen` (Remote Media Keys & 4K HDR Direct Play/Remux)
-- **Status**: `[ ]`
-- **Scope**: `tv` | **Depends On**: `LFX-035`
-- **Deliverables**:
-  - Build `TvDetailScreen.tsx` (D-pad navigable Play/Resume buttons, season/episode rails, audio & subtitle track selector).
-  - Build `TvPlayerScreen.tsx` & `TvRemoteHandler.ts` binding hardware remote events (`playPause`, `select`, `left`, `right`, `up`, `down`, `fastForward`, `rewind`, `menu`) to timeline scrubbing and track overlays, playing 4K HDR MKV/MP4 via Direct Play on Android TV (`ExoPlayer`) and Direct Play / fMP4 Remux on Apple TV (`AVPlayer`).
-- **Required Tests**:
-  - **Component**: `TvPlayerScreen.test.tsx` (RNTL testing remote event handling, scrub bar, subtitle selection, and heartbeat sync)
-- **Commit**: `[LFX-036] feat(tv): build TvDetailScreen and TvPlayerScreen with hardware remote controls`
-
-#### `LFX-037` — Cross-Platform Continuity Integration & TV Maestro E2E Verification
-- **Status**: `[ ]`
-- **Scope**: `e2e`, `core-sdk`, `server` | **Depends On**: `LFX-029`, `LFX-033`, `LFX-036`
-- **Deliverables**:
-  - Build automated multi-client continuity integration suite (`CrossPlatformContinuityIntegrationTest`) verifying:
-    1. Pair `APPLE_TV` via 6-digit PIN from `IOS`
-    2. Start 4K HEVC `.mkv` on `APPLE_TV` (asserting `DIRECT_STREAM_REMUX` fMP4) and pause at `25:00`
-    3. Resume on `ANDROID_TV` / `ANDROID` (asserting `DIRECT_PLAY` `HTTP 206` from `25:00`) and pause at `50:00`
-    4. Complete playback at `95%` on `WEB` and verify item leaves "Continue Watching" across all 5 platforms
-  - Author TV Maestro E2E flow (`e2e/mobile-tv-maestro/tv-pairing-and-playback.yaml`).
-- **Required Tests**:
-  - **Integration & E2E**: Full multi-platform handoff test suite passing
-- **Commit**: `[LFX-037] test(e2e): add 5-platform playback continuity tests and TV Maestro E2E suite`
-
----
-
-### Phase 8: Production Deployment, Tunnel Templates & Release Hardening
-
-#### `LFX-038` — Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS Configs
-- **Status**: `[ ]`
-- **Scope**: `infra` | **Depends On**: `LFX-019`, `LFX-028`
-- **Deliverables**:
-  - Create multi-stage `Dockerfile` building `apps/web` and `server/` into a production Java 25 LTS + FFmpeg container image with optional GPU passthrough profiles.
-  - Create `docker-compose.yml` + `infra/cloudflared/config.example.yml` (zero-open-port WAN tunnel) + `infra/caddy/Caddyfile` (automatic Let's Encrypt HTTPS + local TLS option).
-- **Required Tests**:
-  - **Integration**: Config validation test & container build/health-probe verification script
-- **Commit**: `[LFX-038] feat(infra): add Docker, Cloudflare Tunnel, and Caddy HTTPS deployment configurations`
-
-#### `LFX-039` — Virtual Thread Load Benchmarking & Transcode Reaper Hardening
-- **Status**: `[ ]`
-- **Scope**: `server` | **Depends On**: `LFX-017`
-- **Deliverables**:
-  - Implement `ServerLoadAndReaperStabilityTest` simulating simultaneous byte-range Direct Play streams, concurrent playback heartbeats across Virtual Threads, live folder indexing, and rapid HLS seek restarts, asserting zero `SQLITE_BUSY` errors, zero leaked FFmpeg processes, and deterministic scratch directory cleanup.
-- **Required Tests**:
-  - **Integration / Stress**: `ServerLoadAndReaperStabilityTest` passing under high concurrency
-- **Commit**: `[LFX-039] test(server): add Virtual Thread load benchmark and FFmpeg process reaper stress tests`
-
-#### `LFX-040` — OpenAPI 3.1 Contract Export, `README.md` & Final 4-Tier Release Audit
-- **Status**: `[ ]`
-- **Scope**: `repo` | **Depends On**: `LFX-037`, `LFX-038`, `LFX-039`
-- **Deliverables**:
-  - Configure Springdoc OpenAPI 3.1 spec generation (`docs/openapi.json`) documenting all endpoints and platform headers.
-  - Write comprehensive root `README.md` covering architecture overview, local setup, media folder organization, LAN mDNS discovery, Cloudflare Tunnel WAN setup, and running Web, iOS, Android, Android TV, and Apple TV apps + all 4 test tiers.
-  - Run full monorepo test verification (Unit + Component + Integration + E2E) and mark `LFX-040` complete.
-- **Required Tests**:
-  - **All 4 Tiers**: Full green build across `server`, `packages/core-sdk`, `apps/web`, `apps/mobile`, `apps/tv`, and `e2e`
-- **Commit**: `[LFX-040] docs(repo): export OpenAPI 3.1 spec, add comprehensive README, and complete 4-tier audit`
-
----
-
-### Phase 9: Settings Center, About Page & Admin-Only Server Configuration Portal
-
-#### `LFX-041` — Build Client Settings Center & About Page (`apps/web`, `packages/core-sdk`)
+#### `LFX-030` — Build Client Settings Center & About Page (`apps/web`, `packages/core-sdk`)
 - **Status**: `[ ]`
 - **Scope**: `web`, `core-sdk` | **Depends On**: `LFX-024`, `LFX-027`
 - **Deliverables**:
@@ -604,9 +472,9 @@ flowchart LR
   - **Unit**: `preferencesStore.test.ts` (`core-sdk` preference persistence & defaults)
   - **Component**: `SettingsAndAboutModal.test.tsx` (RTL testing preference changes, endpoint re-probe, and About version/credits rendering)
   - **Integration**: `settingsAndAbout.integration.test.tsx` (MSW verifying live `/api/v1/health` version rendering & preference persistence)
-- **Commit**: `[LFX-041] feat(web): add client Settings Center and About page with app/server versions and credits`
+- **Commit**: `[LFX-030] feat(web): add client Settings Center and About page with app/server versions and credits`
 
-#### `LFX-042` — Implement Admin-Only (`ROLE_ADMIN`) Server Configuration API & System Telemetry
+#### `LFX-031` — Implement Admin-Only (`ROLE_ADMIN`) Server Configuration API & System Telemetry
 - **Status**: `[ ]`
 - **Scope**: `server` | **Depends On**: `LFX-012`, `LFX-016`
 - **Deliverables**:
@@ -617,11 +485,11 @@ flowchart LR
   - **Unit**: `AdminConfigServiceTest` (validation, secret masking, default fallback & reset)
   - **Component**: `AdminConfigControllerSliceTest` (`@WebMvcTest` verifying `200 OK` for `ADMIN`, `403 Forbidden` for `MEMBER`/`KID`, `401 Unauthorized` unauthenticated)
   - **Integration**: `AdminConfigIntegrationTest` (SQLite persistence, live config reload, and RBAC enforcement)
-- **Commit**: `[LFX-042] feat(server): implement admin-only Server Configuration API and system telemetry`
+- **Commit**: `[LFX-031] feat(server): implement admin-only Server Configuration API and system telemetry`
 
-#### `LFX-043` — Build Admin-Only Server Configuration Portal UI & RBAC E2E Suite
+#### `LFX-032` — Build Admin-Only Server Configuration Portal UI & RBAC E2E Suite
 - **Status**: `[ ]`
-- **Scope**: `web`, `core-sdk`, `e2e` | **Depends On**: `LFX-041`, `LFX-042`
+- **Scope**: `web`, `core-sdk`, `e2e` | **Depends On**: `LFX-030`, `LFX-031`
 - **Deliverables**:
   - Extend `LocaflixApiClient` & TanStack Query hooks in `packages/core-sdk` with typed admin configuration DTOs and mutations.
   - Build **Server Administration Portal** UI in `apps/web` accessible **exclusively** when `user.role === 'ADMIN'` (hidden from non-admin users in the UI and gated if navigated to directly):
@@ -634,4 +502,136 @@ flowchart LR
   - **Component**: `AdminConfigPortal.test.tsx` (RTL testing form validation, save/reset states, and non-admin visibility hide)
   - **Integration**: `adminPortalRbac.integration.test.tsx` (MSW)
   - **E2E**: `e2e/web/admin-config-portal.spec.ts` (Playwright)
-- **Commit**: `[LFX-043] feat(web): build admin-only Server Configuration Portal UI and RBAC E2E tests`
+- **Commit**: `[LFX-032] feat(web): build admin-only Server Configuration Portal UI and RBAC E2E tests`
+
+---
+
+### Phase 7: Mobile Client — iOS & Android (`apps/mobile`)
+
+#### `LFX-033` — Scaffold `apps/mobile` (React Native iOS & Android), mDNS Bridge & Login
+- **Status**: `[ ]`
+- **Scope**: `mobile` | **Depends On**: `LFX-022`
+- **Deliverables**:
+  - Scaffold `apps/mobile` (React Native TypeScript) consuming `@locaflix/core-sdk`, mapping `Platform.OS === 'ios' ? 'IOS' : 'ANDROID'`.
+  - Implement `ZeroconfDiscoveryBridge.ts` discovering `_locaflix._tcp.local.` (Bonjour on iOS, NSD on Android) and feeding `resolveOptimalConnection`.
+  - Build `MobileLoginScreen.tsx` with auto-discovered local server pill and manual fallback input.
+- **Required Tests**:
+  - **Unit**: `ZeroconfDiscoveryBridge.test.ts`
+  - **Component**: `MobileLoginScreen.test.tsx` (Vitest + React Native Testing Library)
+- **Commit**: `[LFX-033] feat(mobile): scaffold React Native iOS/Android app, mDNS discovery, and login`
+
+#### `LFX-034` — Build Touch-Optimized `MobileHomeScreen` & `MobileDetailScreen`
+- **Status**: `[ ]`
+- **Scope**: `mobile` | **Depends On**: `LFX-033`
+- **Deliverables**:
+  - Build `MobileHomeScreen.tsx` (featured hero card, pull-to-refresh, horizontal `FlatList` rails for "Continue Watching", Movies, and Series, LAN/WAN badge).
+  - Build `MobileDetailScreen.tsx` (Direct Play / fMP4 Remux badge, technical specs, season/episode picker, instant Play/Resume button).
+- **Required Tests**:
+  - **Component**: `MobileHomeScreen.test.tsx`, `MobileDetailScreen.test.tsx` (RNTL)
+- **Commit**: `[LFX-034] feat(mobile): build touch-optimized MobileHomeScreen and MobileDetailScreen`
+
+#### `LFX-035` — Build `MobilePlayerScreen` (`AVPlayer` / `ExoPlayer`, Gestures & PiP)
+- **Status**: `[ ]`
+- **Scope**: `mobile` | **Depends On**: `LFX-034`
+- **Deliverables**:
+  - Build `MobilePlayerScreen.tsx` wrapping `react-native-video` configured for `AVPlayer` on iOS (Direct Play MP4 & fMP4 HLS Remux, Picture-in-Picture, AirPlay) and `Media3/ExoPlayer` on Android (Direct Play MKV/MP4 byte-range streaming).
+  - Implement `TouchPlayerOverlay.tsx` (double-tap left/right ±10s seek, scrub slider, WebVTT subtitle bottom sheet, 10s playback heartbeat).
+- **Required Tests**:
+  - **Component**: `MobilePlayerScreen.test.tsx` (RNTL testing controls, double-tap seek, PiP toggle, and heartbeat flush)
+  - **Integration**: `mobilePlaybackSync.integration.test.tsx` (MSW)
+- **Commit**: `[LFX-035] feat(mobile): build MobilePlayerScreen with AVPlayer/ExoPlayer, gestures, and PiP`
+
+#### `LFX-036` — Build `QrPairScannerScreen` for Instant TV Pairing & Mobile Maestro E2E Flows
+- **Status**: `[ ]`
+- **Scope**: `mobile`, `e2e` | **Depends On**: `LFX-035`
+- **Deliverables**:
+  - Build `QrPairScannerScreen.tsx` parsing `locaflix://pair?code=XXXXXX` QR codes (plus manual 6-digit PIN entry) and calling `device-activate` to log in an Apple TV or Android TV in one tap.
+  - Author Maestro E2E flows in `e2e/mobile-tv-maestro/mobile-browse-and-resume.yaml` and `mobile-qr-pair-tv.yaml`.
+- **Required Tests**:
+  - **Unit**: `qrPayloadParser.test.ts`
+  - **Component**: `QrPairScannerScreen.test.tsx` (RNTL)
+  - **E2E**: Maestro flow validation
+- **Commit**: `[LFX-036] feat(mobile): add QR TV pairing scanner and Mobile Maestro E2E test flows`
+
+---
+
+### Phase 8: Living-Room TV Client — Android TV & Apple TV (`apps/tv`)
+
+#### `LFX-037` — Scaffold `apps/tv` (`react-native-tvos` Android TV & Apple TV) & `TvPairingScreen`
+- **Status**: `[ ]`
+- **Scope**: `tv` | **Depends On**: `LFX-022`
+- **Deliverables**:
+  - Scaffold `apps/tv` using `react-native-tvos` targeting both **Android TV** (`ANDROID_TV`) and **Apple TV / tvOS** (`APPLE_TV`) with `5%` overscan-safe margins and large 10-foot typography.
+  - Build `TvPairingScreen.tsx` auto-discovering the LAN server via mDNS, calling `/api/v1/auth/device-code`, rendering a crisp QR code + 6-digit PIN (`842-910`), and polling `/api/v1/auth/device-poll` every 3s until approved.
+- **Required Tests**:
+  - **Component & Integration**: `TvPairingScreen.test.tsx` (RNTL + MSW verifying QR/PIN display, polling loop, expiration refresh, and transition to browse screen upon approval)
+- **Commit**: `[LFX-037] feat(tv): scaffold react-native-tvos app and build QR/PIN TvPairingScreen`
+
+#### `LFX-038` — Build 10-Foot Spatial Focus Navigation (`TvSidebar`, `TvFocusRail`, `TvFocusableCard`)
+- **Status**: `[ ]`
+- **Scope**: `tv` | **Depends On**: `LFX-037`
+- **Deliverables**:
+  - Implement spatial D-pad / Siri Remote focus engine (`focusNavigation.ts`) using `TVFocusGuideView` and `hasTVPreferredFocus`.
+  - Build `TvSidebar.tsx` (Search, Home, Movies, Series, Settings), `TvHeroSpotlight.tsx` (auto-updating backdrop as user moves D-pad focus across cards), `TvFocusRail.tsx`, and `TvFocusableCard.tsx` (`1.08x` focus zoom + cinema glow border + progress bar).
+- **Required Tests**:
+  - **Unit**: `focusNavigation.test.ts` (directional clamping & rail memory)
+  - **Component**: `TvFocusableCard.test.tsx`, `TvBrowseScreen.test.tsx` (RNTL simulating focus/blur events)
+- **Commit**: `[LFX-038] feat(tv): implement 10-foot D-pad/Siri Remote spatial focus navigation and browse UI`
+
+#### `LFX-039` — Build `TvDetailScreen` & `TvPlayerScreen` (Remote Media Keys & 4K HDR Direct Play/Remux)
+- **Status**: `[ ]`
+- **Scope**: `tv` | **Depends On**: `LFX-038`
+- **Deliverables**:
+  - Build `TvDetailScreen.tsx` (D-pad navigable Play/Resume buttons, season/episode rails, audio & subtitle track selector).
+  - Build `TvPlayerScreen.tsx` & `TvRemoteHandler.ts` binding hardware remote events (`playPause`, `select`, `left`, `right`, `up`, `down`, `fastForward`, `rewind`, `menu`) to timeline scrubbing and track overlays, playing 4K HDR MKV/MP4 via Direct Play on Android TV (`ExoPlayer`) and Direct Play / fMP4 Remux on Apple TV (`AVPlayer`).
+- **Required Tests**:
+  - **Component**: `TvPlayerScreen.test.tsx` (RNTL testing remote event handling, scrub bar, subtitle selection, and heartbeat sync)
+- **Commit**: `[LFX-039] feat(tv): build TvDetailScreen and TvPlayerScreen with hardware remote controls`
+
+#### `LFX-040` — Cross-Platform Continuity Integration & TV Maestro E2E Verification
+- **Status**: `[ ]`
+- **Scope**: `e2e`, `core-sdk`, `server` | **Depends On**: `LFX-029`, `LFX-036`, `LFX-039`
+- **Deliverables**:
+  - Build automated multi-client continuity integration suite (`CrossPlatformContinuityIntegrationTest`) verifying:
+    1. Pair `APPLE_TV` via 6-digit PIN from `IOS`
+    2. Start 4K HEVC `.mkv` on `APPLE_TV` (asserting `DIRECT_STREAM_REMUX` fMP4) and pause at `25:00`
+    3. Resume on `ANDROID_TV` / `ANDROID` (asserting `DIRECT_PLAY` `HTTP 206` from `25:00`) and pause at `50:00`
+    4. Complete playback at `95%` on `WEB` and verify item leaves "Continue Watching" across all 5 platforms
+  - Author TV Maestro E2E flow (`e2e/mobile-tv-maestro/tv-pairing-and-playback.yaml`).
+- **Required Tests**:
+  - **Integration & E2E**: Full multi-platform handoff test suite passing
+- **Commit**: `[LFX-040] test(e2e): add 5-platform playback continuity tests and TV Maestro E2E suite`
+
+---
+
+### Phase 9: Production Deployment, Tunnel Templates & Release Hardening
+
+#### `LFX-041` — Create Docker, Cloudflare Tunnel (`cloudflared`) & Caddy HTTPS Configs
+- **Status**: `[ ]`
+- **Scope**: `infra` | **Depends On**: `LFX-019`, `LFX-028`
+- **Deliverables**:
+  - Create multi-stage `Dockerfile` building `apps/web` and `server/` into a production Java 25 LTS + FFmpeg container image with optional GPU passthrough profiles.
+  - Create `docker-compose.yml` + `infra/cloudflared/config.example.yml` (zero-open-port WAN tunnel) + `infra/caddy/Caddyfile` (automatic Let's Encrypt HTTPS + local TLS option).
+- **Required Tests**:
+  - **Integration**: Config validation test & container build/health-probe verification script
+- **Commit**: `[LFX-041] feat(infra): add Docker, Cloudflare Tunnel, and Caddy HTTPS deployment configurations`
+
+#### `LFX-042` — Virtual Thread Load Benchmarking & Transcode Reaper Hardening
+- **Status**: `[ ]`
+- **Scope**: `server` | **Depends On**: `LFX-017`
+- **Deliverables**:
+  - Implement `ServerLoadAndReaperStabilityTest` simulating simultaneous byte-range Direct Play streams, concurrent playback heartbeats across Virtual Threads, live folder indexing, and rapid HLS seek restarts, asserting zero `SQLITE_BUSY` errors, zero leaked FFmpeg processes, and deterministic scratch directory cleanup.
+- **Required Tests**:
+  - **Integration / Stress**: `ServerLoadAndReaperStabilityTest` passing under high concurrency
+- **Commit**: `[LFX-042] test(server): add Virtual Thread load benchmark and FFmpeg process reaper stress tests`
+
+#### `LFX-043` — OpenAPI 3.1 Contract Export, `README.md` & Final 4-Tier Release Audit
+- **Status**: `[ ]`
+- **Scope**: `repo` | **Depends On**: `LFX-032`, `LFX-040`, `LFX-041`, `LFX-042`
+- **Deliverables**:
+  - Configure Springdoc OpenAPI 3.1 spec generation (`docs/openapi.json`) documenting all endpoints and platform headers.
+  - Write comprehensive root `README.md` covering architecture overview, local setup, media folder organization, LAN mDNS discovery, Cloudflare Tunnel WAN setup, and running Web, iOS, Android, Android TV, and Apple TV apps + all 4 test tiers.
+  - Run full monorepo test verification (Unit + Component + Integration + E2E) and mark `LFX-043` complete.
+- **Required Tests**:
+  - **All 4 Tiers**: Full green build across `server`, `packages/core-sdk`, `apps/web`, `apps/mobile`, `apps/tv`, and `e2e`
+- **Commit**: `[LFX-043] docs(repo): export OpenAPI 3.1 spec, add comprehensive README, and complete 4-tier audit`
