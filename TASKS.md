@@ -89,7 +89,7 @@ flowchart LR
 | **LFX-031** | `[x]` | Phase 6 | `server` | Implement Admin-only (`ROLE_ADMIN`) Server Configuration API, persisted settings & system telemetry |
 | **LFX-032** | `[x]` | Phase 6 | `web`, `e2e` | Build Admin-only Server Configuration Portal UI & RBAC Playwright E2E suite |
 | **LFX-033** | `[x]` | Phase 7 | `mobile` | Scaffold `apps/mobile` (React Native iOS & Android), Bonjour/NSD mDNS bridge & Login |
-| **LFX-034** | `[ ]` | Phase 7 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
+| **LFX-034** | `[x]` | Phase 7 | `mobile` | Build touch-optimized `MobileHomeScreen` & `MobileDetailScreen` |
 | **LFX-035** | `[ ]` | Phase 7 | `mobile` | Build `MobilePlayerScreen` (`AVPlayer`/`ExoPlayer`, gestures, PiP, AirPlay & heartbeats) |
 | **LFX-036** | `[ ]` | Phase 7 | `mobile` | Build `QrPairScannerScreen` for instant TV login & Mobile Maestro E2E flows |
 | **LFX-037** | `[ ]` | Phase 8 | `tv` | Scaffold `apps/tv` (`react-native-tvos` Android TV & Apple TV) & `TvPairingScreen` |
@@ -521,7 +521,7 @@ flowchart LR
 - **Commit**: `[LFX-033] feat(mobile): scaffold React Native iOS/Android app, mDNS discovery, and login`
 
 #### `LFX-034` — Build Touch-Optimized `MobileHomeScreen` & `MobileDetailScreen`
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `mobile` | **Depends On**: `LFX-033`
 - **Deliverables**:
   - Build `MobileHomeScreen.tsx` (featured hero card, pull-to-refresh, horizontal `FlatList` rails for "Continue Watching", Movies, and Series, LAN/WAN badge).
