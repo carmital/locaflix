@@ -41,16 +41,18 @@ public class HardwareEncoderDetector {
         return cachedEncoder.get();
     }
 
-    public String selectPreferredEncoder(final String ffmpegEncodersOutput) {
+    public List<String> findCandidateHardwareEncoders(final String ffmpegEncodersOutput) {
         if (ffmpegEncodersOutput == null || ffmpegEncodersOutput.isBlank()) {
-            return ENCODER_SOFTWARE_FALLBACK;
+            return List.of();
         }
-        for (final String encoder : PREFERRED_HW_ENCODERS) {
-            if (ffmpegEncodersOutput.contains(encoder)) {
-                return encoder;
-            }
-        }
-        return ENCODER_SOFTWARE_FALLBACK;
+        return PREFERRED_HW_ENCODERS.stream()
+                .filter(ffmpegEncodersOutput::contains)
+                .toList();
+    }
+
+    public String selectPreferredEncoder(final String ffmpegEncodersOutput) {
+        final List<String> candidates = findCandidateHardwareEncoders(ffmpegEncodersOutput);
+        return candidates.isEmpty() ? ENCODER_SOFTWARE_FALLBACK : candidates.getFirst();
     }
 
     private String probeEncoders() {
@@ -61,13 +63,40 @@ public class HardwareEncoderDetector {
             if (!result.isSuccess()) {
                 return ENCODER_SOFTWARE_FALLBACK;
             }
-            final String selected = selectPreferredEncoder(result.stdout());
-            log.info("Detected preferred H.264 encoder={}", selected);
-            return selected;
+            for (final String candidate : findCandidateHardwareEncoders(result.stdout())) {
+                if (isEncoderOperational(candidate)) {
+                    log.info("Detected operational hardware H.264 encoder={}", candidate);
+                    return candidate;
+                }
+                log.debug("Compiled-in encoder={} is not operational on this host, trying next", candidate);
+            }
+            log.info("No operational hardware H.264 encoder available, using software fallback={}",
+                    ENCODER_SOFTWARE_FALLBACK);
+            return ENCODER_SOFTWARE_FALLBACK;
         } catch (final RuntimeException ex) {
             log.debug("FFmpeg encoder detection unavailable ({}), defaulting to {}",
                     ex.getMessage(), ENCODER_SOFTWARE_FALLBACK);
             return ENCODER_SOFTWARE_FALLBACK;
+        }
+    }
+
+    private boolean isEncoderOperational(final String encoder) {
+        try {
+            final SubprocessResult probe = subprocessRunner.run(
+                    List.of(
+                            "ffmpeg",
+                            "-hide_banner",
+                            "-loglevel", "error",
+                            "-f", "lavfi",
+                            "-i", "color=c=black:s=64x64:d=0.1",
+                            "-frames:v", "1",
+                            "-c:v", encoder,
+                            "-f", "null",
+                            "-"),
+                    PROBE_TIMEOUT);
+            return probe.isSuccess();
+        } catch (final RuntimeException _) {
+            return false;
         }
     }
 }
