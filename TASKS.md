@@ -72,7 +72,7 @@ flowchart LR
 | **LFX-016** | `[x]` | Phase 3 | `server` | Build `TranscodingService` supervisor (`-c:v copy` fMP4 Remux, GPU HLS & `-ss` seek) |
 | **LFX-017** | `[x]` | Phase 3 | `server` | Build `HlsController` serving virtual VOD `.m3u8`, `init.mp4`, and `.ts`/`.m4s` segments |
 | **LFX-018** | `[x]` | Phase 3 | `server` | Implement `SubtitleService` & `SubtitleController` (SRT & embedded MKV -> WebVTT) |
-| **LFX-019** | `[ ]` | Phase 3 | `server` | Implement `ArtworkService` & `StoryboardService` (posters, backdrops & VTT scrub sprites) |
+| **LFX-019** | `[x]` | Phase 3 | `server` | Implement `ArtworkService` & `StoryboardService` (posters, backdrops & VTT scrub sprites) |
 | **LFX-020** | `[ ]` | Phase 4 | `core-sdk` | Scaffold `packages/core-sdk` with TypeScript DTOs & 5-platform capability profiles |
 | **LFX-021** | `[ ]` | Phase 4 | `core-sdk` | Implement hybrid mDNS + HTTP probe `connectionManager.ts` & typed `LocaflixApiClient` |
 | **LFX-022** | `[ ]` | Phase 4 | `core-sdk` | Implement shared Zustand stores & TanStack Query hooks (Catalog, Heartbeat, TV Pairing) |
@@ -324,7 +324,7 @@ flowchart LR
 - **Commit**: `[LFX-018] feat(server): implement SRT and embedded subtitle extraction to WebVTT`
 
 #### `LFX-019` — Implement Poster Artwork Extraction & Timeline Storyboard Sprite Generator
-- **Status**: `[ ]`
+- **Status**: `[x]`
 - **Scope**: `server` | **Depends On**: `LFX-007`, `LFX-013`
 - **Deliverables**:
   - Implement `ArtworkService` serving local sidecar posters/backdrops or extracting a representative video frame via `ffmpeg`, plus SVG fallback poster generation.
