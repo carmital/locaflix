@@ -1,4 +1,6 @@
-# Locaflix — Usability & Adversarial Challenge Test Plan
+# Priority 2 — Locaflix Usability & Adversarial Challenge Test Plan
+
+**Priority**: `2 / 7`  
 
 This plan outlines a structured, hands-on usability testing session designed to **actively challenge** Locaflix's real live Web + Spring Boot stack (`http://localhost:5173` + `http://localhost:8080`) using our actual multi-resolution demo library (360p/720p/1080p MP4, 1080p/4K HEVC MKV, `Severance` S01E01–E02, and multi-line `.en.srt` subtitles).
 
